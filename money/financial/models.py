@@ -5,7 +5,7 @@ from core.models import BaseModel
 
 
 class ChartOfAccount(BaseModel):
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, blank=False, null=False)
 
     def __str__(self):
         return self.name
@@ -25,7 +25,7 @@ class ChartOfAccountDetail(BaseModel):
 
 
 class Account(BaseModel):
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=50, null=False, blank=False)
 
     CHECKING_ACCOUNT, SAVING_ACCOUNT, CREDIT_CARD, INVESTMENT_ACCOUNT = 'Checking', 'Saving', 'Credit Card', 'Investment'
     ACCOUNT_TYPE_CHOICES = (

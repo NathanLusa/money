@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'core',
     'financial',
     'investiment',
+
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
