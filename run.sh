@@ -1,0 +1,1 @@
+python money/manage.py runserver
