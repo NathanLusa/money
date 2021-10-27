@@ -10,13 +10,17 @@ class AccountViewSet(viewsets.ModelViewSet):
 
 
 class TransactionViewSet(viewsets.ModelViewSet):
-    queryset = Transaction.objects.all()
     serializer_class = TransactionSerializer
+
+    def get_queryset(self):
+        return Transaction.objects.filter(account=self.kwargs['account_pk'])
 
 
 class TransferViewSet(viewsets.ModelViewSet):
-    queryset = Transfer.objects.all()
     serializer_class = TransferSerializer
+
+    def get_queryset(self):
+        return Transfer.objects.filter(account=self.kwargs['account_pk'])
 
 
 class ChartOfAccountViewSet(viewsets.ModelViewSet):
@@ -25,5 +29,7 @@ class ChartOfAccountViewSet(viewsets.ModelViewSet):
 
 
 class ChartOfAccountDetailViewSet(viewsets.ModelViewSet):
-    queryset = ChartOfAccountDetail.objects.all()
     serializer_class = ChartOfAccountDetailSerializer
+
+    def get_queryset(self):
+        return ChartOfAccountDetail.objects.filter(chart_of_account=self.kwargs['chart_of_account_pk'])

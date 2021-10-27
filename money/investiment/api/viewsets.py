@@ -10,10 +10,14 @@ class StockViewSet(viewsets.ModelViewSet):
 
 
 class StockPriceViewSet(viewsets.ModelViewSet):
-    queryset = StockPrice.objects.all()
     serializer_class = StockPriceSerializer
+
+    def get_queryset(self):
+        return StockPrice.objects.filter(stock=self.kwargs['stock_pk'])
 
 
 class StockTransactionViewSet(viewsets.ModelViewSet):
-    queryset = StockTransaction.objects.all()
     serializer_class = StockTransactionSerializer
+
+    def get_queryset(self):
+        return StockTransaction.objects.filter(stock=self.kwargs['stock_pk'])
