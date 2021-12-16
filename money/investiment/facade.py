@@ -15,6 +15,6 @@ def get_stocks_positions():
     # ).annotate(
     #     quantity=Sum('quantity')
     # )
-    print(stocks)
+    # print(stocks)
 
     return stocks

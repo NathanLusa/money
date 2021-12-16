@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Acounts</h1>
+
+{% include 'includes/modal.html' %}
+
+<!-- <a href="{% url 'account-create' %}" class="btn btn-primary btn-sm modal-link">Create</a> -->
+<button type="button" data-bs-toggle="modal" data-bs-target="#modal-include">Create</button>
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">Type</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in accounts %}
+            <tr>
+                <td>{{ account.id }}</td>
+                <td>{{ account.name }}</td>
+                <td>{{ account.type }}</td>
+                <td>{{ account.status }}</td>
+                <td>
+                    <a href="{% url 'account-update' pk=account.pk %}" class="btn btn-primary btn-sm">Edit</a>
+                    <a href="{% url 'account-delete' pk=account.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block script %}
+
+{% endblock %}
