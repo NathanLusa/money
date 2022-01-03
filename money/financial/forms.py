@@ -18,4 +18,4 @@ class TransactionForm(BaseModelForm):
     class Meta:
         model = Transaction
         fields = ['account', 'amount', 'description',
-                  'date', 'chart_of_account', 'status', 'type']
+                  'date', 'chart_of_account_detail', 'status', 'type']

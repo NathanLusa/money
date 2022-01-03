@@ -49,8 +49,8 @@ class Transaction(BaseModel):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField()
     date = models.DateField()
-    chart_of_account = models.ForeignKey(
-        ChartOfAccount, on_delete=models.PROTECT, related_name='transactions')
+    chart_of_account_detail = models.ForeignKey(
+        ChartOfAccountDetail, on_delete=models.PROTECT, related_name='transactions', null=True, blank=True)
 
     PENDING, SCHEDULED, COMPLETED, CANCELED = 'Pending', 'Scheduled', 'Completed', 'Canceled'
     TRANSACTION_STATUS_CHOICES = (
