@@ -20,18 +20,18 @@
             </tr>
         </thead>
         <tbody>
-            {% for account in accounts %}
+            {% for transaction in transactions %}
             <tr>
-                <td>{{ account.id }}</td>
-                <td>{{ account.account }}</td>
-                <td>{{ account.description }}</td>
-                <td>{{ account.date }}</td>
-                <td>{{ account.amount }}</td>
-                <td>{{ account.status }}</td>
-                <td>{{ account.type }}</td>
+                <td>{{ transaction.id }}</td>
+                <td>{{ transaction.account }}</td>
+                <td>{{ transaction.description }}</td>
+                <td>{{ transaction.date }}</td>
+                <td>{{ transaction.amount }}</td>
+                <td>{{ transaction.status }}</td>
+                <td>{{ transaction.type }}</td>
                 <td>
-                    <a href="{% url 'transaction-update' pk=account.pk %}" class="btn btn-primary btn-sm">Edit</a>
-                    <a href="{% url 'transaction-delete' pk=account.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    <a href="{% url 'transaction-update' pk=transaction.pk %}" class="btn btn-primary btn-sm">Edit</a>
+                    <a href="{% url 'transaction-delete' pk=transaction.pk %}" class="btn btn-danger btn-sm">Delete</a>
                 </td>
             </tr>
             {% endfor %}
