@@ -1,0 +1,41 @@
+{% extends 'forms/base.html' %}
+
+{% block content %}
+<h1>Transactions</h1>
+
+<a href="{% url 'transaction-create' %}" class="btn btn-primary btn-sm modal-link">Create</a>
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Account</th>
+                <th scope="col">Description</th>
+                <th scope="col">Date</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col">Type</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in accounts %}
+            <tr>
+                <td>{{ account.id }}</td>
+                <td>{{ account.account }}</td>
+                <td>{{ account.description }}</td>
+                <td>{{ account.date }}</td>
+                <td>{{ account.amount }}</td>
+                <td>{{ account.status }}</td>
+                <td>{{ account.type }}</td>
+                <td>
+                    <a href="{% url 'transaction-update' pk=account.pk %}" class="btn btn-primary btn-sm">Edit</a>
+                    <a href="{% url 'transaction-delete' pk=account.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

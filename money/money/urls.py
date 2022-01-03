@@ -19,9 +19,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from core import views
-from financial import views as financial_views
 from api import router, stocks_router, accounts_router, chart_of_accounts_router
-# from financial.views import AccountListView, AccountCreateView, AccountUpdateView, AccountDeleteView
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -35,5 +34,7 @@ urlpatterns = [
     path('api-auth/', include('rest_framework.urls')),
 
     path('accounts/', include('financial.urls.accounts')),
+    path('chart-of-accounts/', include('financial.urls.chart_of_accounts')),
+    path('transactions/', include('financial.urls.transactions')),
 
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

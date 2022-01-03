@@ -10,6 +10,7 @@ function setModalContent(content) {
     document.getElementById('modal').getElementsByClassName('modal-body')[0].innerHTML = content;
 }
 
-function loadToModalContent(uri){
+export const loadToModalContent = (uri) => {
+    console.log('loadToModalContent -' + uri)
     setModalContent(httpGet(uri));
 }

@@ -1,14 +1,11 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from core.models import BaseModel
+from core.models import BaseModel, CrudNameModelMixin
 
 
-class ChartOfAccount(BaseModel):
-    name = models.CharField(max_length=255, blank=False, null=False)
-
-    def __str__(self):
-        return self.name
+class ChartOfAccount(CrudNameModelMixin):
+    pass
 
 
 class ChartOfAccountDetail(BaseModel):
@@ -24,9 +21,7 @@ class ChartOfAccountDetail(BaseModel):
         return f'{self.code} - {self.name}'
 
 
-class Account(BaseModel):
-    name = models.CharField(max_length=50, null=False, blank=False)
-
+class Account(CrudNameModelMixin):
     CHECKING_ACCOUNT, SAVING_ACCOUNT, CREDIT_CARD, INVESTMENT_ACCOUNT = 'Checking', 'Saving', 'Credit Card', 'Investment'
     ACCOUNT_TYPE_CHOICES = (
         (CHECKING_ACCOUNT, _(CHECKING_ACCOUNT)),
@@ -46,9 +41,6 @@ class Account(BaseModel):
     )
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default=PENDING)
-
-    def __str__(self):
-        return self.name
 
 
 class Transaction(BaseModel):

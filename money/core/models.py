@@ -8,3 +8,18 @@ class BaseModel(models.Model):
     class Meta:
         abstract = True
         # ordering = ['-created_at', '-updated_at']
+
+
+class NameModelMixin(models.Model):
+    name = models.CharField(max_length=255, blank=False, null=False)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return self.name
+
+
+class CrudNameModelMixin(BaseModel, NameModelMixin):
+    class Meta:
+        abstract = True
