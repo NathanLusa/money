@@ -2,8 +2,8 @@ from django.views.generic.list import ListView
 from django.urls import reverse_lazy
 
 
-from .forms import AccountForm, ChartOfAccountForm, TransactionForm
-from .models import Account, ChartOfAccount, Transaction
+from .forms import AccountForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
+from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
 from core.views import CrudCreateView, CrudUpdateView, CrudDeleteView
 
 
@@ -33,7 +33,7 @@ class AccountDeleteView(CrudDeleteView):
 class ChartOfAccountListView(ListView):
     model = ChartOfAccount
     template_name = 'chart_of_accounts/chart-of-account-list.html'
-    context_object_name = 'accounts'
+    context_object_name = 'chart_of_accounts'
 
 
 class ChartOfAccountCreateView(CrudCreateView):
@@ -51,6 +51,32 @@ class ChartOfAccountUpdateView(CrudUpdateView):
 class ChartOfAccountDeleteView(CrudDeleteView):
     model = ChartOfAccount
     success_url = reverse_lazy('chart-of-account-list')
+
+
+class ChartOfAccountDetailListView(ListView):
+    model = ChartOfAccountDetail
+    template_name = 'chart_of_accounts/chart-of-account-detail-list.html'
+    context_object_name = 'chart_of_accounts_detail'
+
+    def get_ordering(self):
+        return 'code'
+
+
+class ChartOfAccountDetailCreateView(CrudCreateView):
+    model = ChartOfAccountDetail
+    form_class = ChartOfAccountDetailForm
+    success_url = reverse_lazy('chart-of-account-detail-list')
+
+
+class ChartOfAccountDetailUpdateView(CrudUpdateView):
+    model = ChartOfAccountDetail
+    form_class = ChartOfAccountDetailForm
+    success_url = reverse_lazy('chart-of-account-detail-list')
+
+
+class ChartOfAccountDetailDeleteView(CrudDeleteView):
+    model = ChartOfAccountDetail
+    success_url = reverse_lazy('chart-of-account-detail-list')
 
 
 class TransactionListView(ListView):

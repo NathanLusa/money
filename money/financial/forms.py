@@ -1,5 +1,5 @@
 from core.forms import BaseModelForm
-from .models import Account, ChartOfAccount, Transaction
+from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
 
 
 class AccountForm(BaseModelForm):
@@ -12,6 +12,13 @@ class ChartOfAccountForm(BaseModelForm):
     class Meta:
         model = ChartOfAccount
         fields = ['name']
+
+
+class ChartOfAccountDetailForm(BaseModelForm):
+    class Meta:
+        model = ChartOfAccountDetail
+        fields = ['chart_of_account',
+                  'parent_chart_of_account', 'name', 'code']
 
 
 class TransactionForm(BaseModelForm):

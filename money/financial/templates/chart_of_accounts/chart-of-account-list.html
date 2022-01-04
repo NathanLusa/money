@@ -17,15 +17,15 @@
             </tr>
         </thead>
         <tbody>
-            {% for account in accounts %}
+            {% for object in chart_of_accounts %}
             <tr>
-                <td>{{ account.id }}</td>
-                <td>{{ account.name }}</td>
-                <td>{{ account.type }}</td>
-                <td>{{ account.status }}</td>
+                <td>{{ object.id }}</td>
+                <td>{{ object.name }}</td>
+                <td>{{ object.type }}</td>
+                <td>{{ object.status }}</td>
                 <td>
-                    <a href="{% url 'chart-of-account-update' pk=account.pk %}" class="btn btn-primary btn-sm">Edit</a>
-                    <a href="{% url 'chart-of-account-delete' pk=account.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    <a href="{% url 'chart-of-account-update' pk=object.pk %}" class="btn btn-primary btn-sm">Edit</a>
+                    <a href="{% url 'chart-of-account-delete' pk=object.pk %}" class="btn btn-danger btn-sm">Delete</a>
                 </td>
             </tr>
             {% endfor %}
