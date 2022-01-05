@@ -1,4 +1,6 @@
 from core.forms import BaseModelForm
+from core.fields import DateField
+
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
 
 
@@ -22,6 +24,9 @@ class ChartOfAccountDetailForm(BaseModelForm):
 
 
 class TransactionForm(BaseModelForm):
+
+    date = DateField()
+
     class Meta:
         model = Transaction
         fields = ['account', 'amount', 'description',
