@@ -1,31 +1,37 @@
 {% extends 'forms/base.html' %}
 
+{% load tags %}
+
 {% block content %}
 <h1>Accounts</h1>
 
-<a href="{% url 'account-create' %}" class="btn btn-primary btn-sm modal-link">Create</a>
+<a href="{% url 'account-create' %}" class="btn btn-primary btn-sm modal-link">
+    <i class="fas fa-plus"></i>
+</a>
 
 <div class="table-responsive">
     <table class="table table-striped table-sm">
         <thead>
             <tr>
-                <th scope="col">#</th>
-                <th scope="col">Name</th>
-                <th scope="col">Type</th>
-                <th scope="col">Status</th>
+                {% for field in view.grid_fields %}
+                <th scope="col">{{ field.label }}</th>
+                {% endfor %}
                 <th scope="col">Actions</th>
             </tr>
         </thead>
         <tbody>
-            {% for account in accounts %}
+            {% for object in object_list %}
             <tr>
-                <td>{{ account.id }}</td>
-                <td>{{ account.name }}</td>
-                <td>{{ account.type }}</td>
-                <td>{{ account.status }}</td>
+                {% for field in view.grid_fields %}
+                <td>{{ object|get_field:field.field }}</td>
+                {% endfor %}
                 <td>
-                    <a href="{% url 'account-update' pk=account.pk %}" class="btn btn-primary btn-sm">Edit</a>
-                    <a href="{% url 'account-delete' pk=account.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    <a href="{% url 'account-update' pk=object.pk %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'account-delete' pk=object.pk %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i>
+                    </a>
                 </td>
             </tr>
             {% endfor %}

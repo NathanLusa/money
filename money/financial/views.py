@@ -4,59 +4,106 @@ from django.urls import reverse_lazy
 
 from .forms import AccountForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
-from core.views import CrudCreateView, CrudUpdateView, CrudDeleteView
+from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
 
 
-class AccountListView(ListView):
+class AccountClassView(CrudClassView):
     model = Account
-    template_name = 'accounts/account-list.html'
-    context_object_name = 'accounts'
+    form_class = AccountForm
+    success_url = reverse_lazy('account-list')
+
+    list_class_view_name = 'AccountListView'
+    create_class_view_name = 'AccountCreateView'
+    update_class_view_name = 'AccountUpdateView'
+    delete_class_view_name = 'AccountDeleteView'
+
+
+class AccountListView(CrudListView):
+    model = Account
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'name', 'label': 'Name'},
+        {'field': 'type', 'label': 'Type'},
+        {'field': 'status', 'label': 'Status'},
+    ]
+    class_view = AccountClassView
 
 
 class AccountCreateView(CrudCreateView):
     model = Account
     form_class = AccountForm
-    success_url = reverse_lazy('account-list')
+    class_view = AccountClassView
 
 
 class AccountUpdateView(CrudUpdateView):
     model = Account
     form_class = AccountForm
-    success_url = reverse_lazy('account-list')
+    class_view = AccountClassView
 
 
 class AccountDeleteView(CrudDeleteView):
     model = Account
-    success_url = reverse_lazy('account-list')
+    class_view = AccountClassView
 
 
-class ChartOfAccountListView(ListView):
+class ChartOfAccountClassView(CrudClassView):
     model = ChartOfAccount
-    template_name = 'chart_of_accounts/chart-of-account-list.html'
-    context_object_name = 'chart_of_accounts'
+    form_class = ChartOfAccountForm
+    success_url = reverse_lazy('chartofaccount-list')
+
+    list_class_view_name = 'ChartOfAccountListView'
+    create_class_view_name = 'ChartOfAccountCreateView'
+    update_class_view_name = 'ChartOfAccountUpdateView'
+    delete_class_view_name = 'ChartOfAccountDeleteView'
+
+
+class ChartOfAccountListView(CrudListView):
+    model = ChartOfAccount
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'name', 'label': 'Name'},
+    ]
+    class_view = ChartOfAccountClassView
 
 
 class ChartOfAccountCreateView(CrudCreateView):
     model = ChartOfAccount
     form_class = ChartOfAccountForm
-    success_url = reverse_lazy('chart-of-account-list')
+    class_view = ChartOfAccountClassView
 
 
 class ChartOfAccountUpdateView(CrudUpdateView):
     model = ChartOfAccount
     form_class = ChartOfAccountForm
-    success_url = reverse_lazy('chart-of-account-list')
+    class_view = ChartOfAccountClassView
 
 
 class ChartOfAccountDeleteView(CrudDeleteView):
     model = ChartOfAccount
-    success_url = reverse_lazy('chart-of-account-list')
+    class_view = ChartOfAccountClassView
 
 
-class ChartOfAccountDetailListView(ListView):
+class ChartOfAccountDetailClassView(CrudClassView):
     model = ChartOfAccountDetail
-    template_name = 'chart_of_accounts/chart-of-account-detail-list.html'
-    context_object_name = 'chart_of_accounts_detail'
+    form_class = ChartOfAccountDetailForm
+    success_url = reverse_lazy('chartofaccountdetail-list')
+
+    list_class_view_name = 'ChartOfAccountDetailListView'
+    create_class_view_name = 'ChartOfAccountDetailCreateView'
+    update_class_view_name = 'ChartOfAccountDetailUpdateView'
+    delete_class_view_name = 'ChartOfAccountDetailDeleteView'
+
+
+class ChartOfAccountDetailListView(CrudListView):
+    model = ChartOfAccountDetail
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'code', 'label': 'Code'},
+        {'field': 'name', 'label': 'Name'},
+        {'field': 'parent_chart_of_account', 'label': 'Parent'},
+        {'field': 'chart_of_account', 'label': 'Chart of Account'},
+    ]
+    class_view = ChartOfAccountDetailClassView
 
     def get_ordering(self):
         return 'code'
@@ -65,38 +112,57 @@ class ChartOfAccountDetailListView(ListView):
 class ChartOfAccountDetailCreateView(CrudCreateView):
     model = ChartOfAccountDetail
     form_class = ChartOfAccountDetailForm
-    success_url = reverse_lazy('chart-of-account-detail-list')
+    class_view = ChartOfAccountDetailClassView
 
 
 class ChartOfAccountDetailUpdateView(CrudUpdateView):
     model = ChartOfAccountDetail
     form_class = ChartOfAccountDetailForm
-    success_url = reverse_lazy('chart-of-account-detail-list')
+    class_view = ChartOfAccountDetailClassView
 
 
 class ChartOfAccountDetailDeleteView(CrudDeleteView):
     model = ChartOfAccountDetail
-    success_url = reverse_lazy('chart-of-account-detail-list')
+    class_view = ChartOfAccountDetailClassView
 
 
-class TransactionListView(ListView):
+class TransactionClassView(CrudClassView):
     model = Transaction
-    template_name = 'transactions/transaction-list.html'
-    context_object_name = 'transactions'
+    form_class = TransactionForm
+    success_url = reverse_lazy('transaction-list')
+
+    list_class_view_name = 'TransactionListView'
+    create_class_view_name = 'TransactionCreateView'
+    update_class_view_name = 'TransactionUpdateView'
+    delete_class_view_name = 'TransactionDeleteView'
+
+
+class TransactionListView(CrudListView):
+    model = Transaction
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'account', 'label': 'Account'},
+        {'field': 'description', 'label': 'Description'},
+        {'field': 'date', 'label': 'Data'},
+        {'field': 'amount', 'label': 'Amount'},
+        {'field': 'status', 'label': 'Statys'},
+        {'field': 'type', 'label': 'Type'},
+    ]
+    class_view = TransactionClassView
 
 
 class TransactionCreateView(CrudCreateView):
     model = Transaction
     form_class = TransactionForm
-    success_url = reverse_lazy('transaction-list')
+    class_view = TransactionClassView
 
 
 class TransactionUpdateView(CrudUpdateView):
     model = Transaction
     form_class = TransactionForm
-    success_url = reverse_lazy('transaction-list')
+    class_view = TransactionClassView
 
 
 class TransactionDeleteView(CrudDeleteView):
     model = Transaction
-    success_url = reverse_lazy('transaction-list')
+    class_view = TransactionClassView

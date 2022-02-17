@@ -3,7 +3,9 @@
 {% block content %}
 <h1>Transactions</h1>
 
-<a href="{% url 'transaction-create' %}" class="btn btn-primary btn-sm modal-link">Create</a>
+<a href="{% url 'transaction-create' %}" class="btn btn-primary btn-sm modal-link">
+    <i class="fas fa-plus"></i>
+</a>
 
 <div class="table-responsive">
     <table class="table table-striped table-sm">
@@ -30,8 +32,12 @@
                 <td>{{ transaction.status }}</td>
                 <td>{{ transaction.type }}</td>
                 <td>
-                    <a href="{% url 'transaction-update' pk=transaction.pk %}" class="btn btn-primary btn-sm">Edit</a>
-                    <a href="{% url 'transaction-delete' pk=transaction.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    <a href="{% url 'transaction-update' pk=transaction.pk %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'transaction-delete' pk=transaction.pk %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i>
+                    </a>
                 </td>
             </tr>
             {% endfor %}

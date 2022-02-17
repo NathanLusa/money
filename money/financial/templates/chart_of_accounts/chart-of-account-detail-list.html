@@ -3,7 +3,9 @@
 {% block content %}
 <h1>Chart of accounts - Detail</h1>
 
-<a href="{% url 'chart-of-account-detail-create' %}" class="btn btn-primary btn-sm modal-link">Create</a>
+<a href="{% url 'chart-of-account-detail-create' %}" class="btn btn-primary btn-sm modal-link">
+    <i class="fas fa-plus"></i>
+</a>
 
 <div class="table-responsive">
     <table class="table table-striped table-sm">
@@ -26,10 +28,12 @@
                 <td>{{ account.parent_chart_of_account }}</td>
                 <td>{{ account.chart_of_account }}</td>
                 <td>
-                    <a href="{% url 'chart-of-account-detail-update' pk=account.pk %}"
-                        class="btn btn-primary btn-sm">Edit</a>
-                    <a href="{% url 'chart-of-account-detail-delete' pk=account.pk %}"
-                        class="btn btn-danger btn-sm">Delete</a>
+                    <a href="{% url 'chart-of-account-detail-update' pk=account.pk %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'chart-of-account-detail-delete' pk=account.pk %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i>
+                    </a>
                 </td>
             </tr>
             {% endfor %}

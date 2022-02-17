@@ -6,6 +6,8 @@
 <h1>{{ form.get_model_name|capfirst }}</h1>
 {% elif object %}
 <h1>{{ object|capfirst }}</h1>
+{% elif view %}
+<h1>{{ view.get_model_label }}</h1>
 {% endif %}
 
 {% block content %}

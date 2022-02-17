@@ -33,10 +33,10 @@ urlpatterns = [
     path('api/', include(chart_of_accounts_router.urls)),
     path('api-auth/', include('rest_framework.urls')),
 
-    path('accounts/', include('financial.urls.accounts')),
-    path('chart-of-accounts/', include('financial.urls.chart_of_accounts')),
-    path('chart-of-accounts-detail/',
-         include('financial.urls.chart_of_accounts_detail')),
-    path('transactions/', include('financial.urls.transactions')),
+    path('', include('financial.urls')),
+    # path('accounts/', include('financial.urls.accounts')),
+    # path('chart-of-accounts/', include('financial.urls.chart_of_accounts')),
+    # path('chart-of-accounts-detail/', include('financial.urls.chart_of_accounts_detail')),
+    # path('transactions/', include('financial.urls.transactions')),
 
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
