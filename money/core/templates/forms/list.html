@@ -4,9 +4,11 @@
 
 
 {% block content %}
+{% if view.class_view.create_url_name %}
 <a href="{% url view.class_view.create_url_name %}" class="btn btn-primary btn-sm modal-link">
     <i class="fas fa-plus"></i>
 </a>
+{% endif %}
 
 <div class="table-responsive">
     <table class="table table-striped table-sm">
@@ -25,12 +27,16 @@
                 <td>{{ object|get_field:field.field }}</td>
                 {% endfor %}
                 <td>
+                    {% if view.class_view.update_url_name %}
                     <a href="{% url view.class_view.update_url_name pk=object.pk %}" class="btn btn-primary btn-sm">
                         <i class="fas fa-edit"></i>
                     </a>
+                    {% endif %}
+                    {% if view.class_view.delete_url_name %}
                     <a href="{% url view.class_view.delete_url_name pk=object.pk %}" class="btn btn-danger btn-sm">
                         <i class="fas fa-trash"></i>
                     </a>
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}

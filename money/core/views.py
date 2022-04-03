@@ -33,17 +33,25 @@ class CrudClassView():
         # self.success_url = self.success_url()
 
         self.model_label = self.model._meta.verbose_name_plural.title()
-        self.list_url_name = self.model._meta.model_name + '-list'
-        self.create_url_name = self.model._meta.model_name + '-create'
-        self.update_url_name = self.model._meta.model_name + '-update'
-        self.delete_url_name = self.model._meta.model_name + '-delete'
+        self.list_url_name = self.model._meta.model_name + \
+            '-list' if self.list_class_view_name else None
+        self.create_url_name = self.model._meta.model_name + \
+            '-create' if self.create_class_view_name else None
+        self.update_url_name = self.model._meta.model_name + \
+            '-update' if self.update_class_view_name else None
+        self.delete_url_name = self.model._meta.model_name + \
+            '-delete' if self.delete_class_view_name else None
 
         module = importlib.import_module(self.__module__)
 
-        self.list_class_view = getattr(module, self.list_class_view_name)
-        self.create_class_view = getattr(module, self.create_class_view_name)
-        self.update_class_view = getattr(module, self.update_class_view_name)
-        self.delete_class_view = getattr(module, self.delete_class_view_name)
+        self.list_class_view = getattr(
+            module, self.list_class_view_name) if self.list_class_view_name else None
+        self.create_class_view = getattr(
+            module, self.create_class_view_name) if self.create_class_view_name else None
+        self.update_class_view = getattr(
+            module, self.update_class_view_name) if self.update_class_view_name else None
+        self.delete_class_view = getattr(
+            module, self.delete_class_view_name) if self.delete_class_view_name else None
 
 
 class CrudListView(ListView):
