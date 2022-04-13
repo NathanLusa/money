@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from core.models import BaseModel
@@ -13,6 +14,14 @@ class Stock(BaseModel):
 
     def __str__(self):
         return f'{self.symbol} - {self.name}'
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower('symbol'),
+                'account',
+                name="%(app_label)s_%(class)s_unique")
+        ]
 
 
 class StockPrice(BaseModel):
