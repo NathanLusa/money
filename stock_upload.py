@@ -1,0 +1,117 @@
+import requests
+from decimal import Decimal
+from openpyxl import load_workbook
+
+
+class StockUpload():
+    __stock_list = []
+    __accounts = []
+
+    def __init__(self, ip, port):
+        self.ip = ip
+        self.port = port
+
+    def __load_accounts(self):
+        res = requests.get(f'http://{self.ip}:{self.port}/api/accounts/')
+        self.__accounts = res.json()
+
+    def __load_stocks(self):
+        res = requests.get(f'http://{self.ip}:{self.port}/api/stocks/')
+        self.__stock_list = res.json()
+
+    def __load_stock_transactions(self):
+        for stock in self.__stock_list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/transactions/')
+            if res.status_code == 200:
+                stock['transactions'] = res.json()
+
+    def __get_json_transaction(self, price, quantity, date, taxes):
+        return {
+            "transaction_type": "buy" if quantity > 0 else "sell",
+            "price": str(round(Decimal(price), 2)),
+            "quantity": abs(quantity),
+            "date": date.strftime("%Y-%m-%d"),
+            "taxes": str(round(Decimal(taxes), 2)),
+        }
+
+    def load(self):
+        self.__load_accounts()
+        self.__load_stocks()
+        self.__load_stock_transactions()
+
+    def get_stock(self, stock_symbol):
+        return next((stock for stock in self.__stock_list if stock["symbol"] == stock_symbol), None)
+
+    def add_stock(self, stock_symbol, stock_type):
+        stock = self.get_stock(stock_symbol)
+        if not stock:
+            account_name = "Broker B" if stock_type == "FII" else "Broker A"
+            account = next(
+                (acc for acc in self.__accounts if acc["name"] == account_name), None)
+            if account:
+                res = requests.post(f'http://{self.ip}:{self.port}/api/stocks/', json={
+                    "name": stock_symbol,
+                    "symbol": stock_symbol,
+                    "account": account["id"],
+                })
+                if res.status_code == 201:
+                    self.__stock_list.append(res.json())
+                else:
+                    print(res.status_code)
+                    print(res.json())
+
+    def has_transaction(self, stock, price, quantity, date, taxes):
+        json = self.__get_json_transaction(price, quantity, date, taxes)
+        if 'transaction' in stock:
+            for transaction in stock['transactions']:
+                if transaction == json:
+                    return True
+        return False
+
+    def upload_transaction(self, stock_symbol, price, quantity, date, taxes):
+        stock = self.get_stock(stock_symbol)
+
+        if stock and (not self.has_transaction(stock, price, quantity, date, taxes)):
+            res = requests.post(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/transactions/', json=self.__get_json_transaction(price, quantity, date, taxes))
+
+            if res.status_code != 201:
+                raise print(res.json())
+
+
+def excel(path, stock_upload):
+    workbook = load_workbook(filename=path)
+    carteira_sheet = workbook.active
+    errors = []
+
+    for i in range(2, 20):
+        stock = carteira_sheet[f'B{i}'].value
+        stock_type = carteira_sheet[f'L{i}'].value
+
+        stock_upload.add_stock(stock, stock_type)
+
+        if stock in workbook.sheetnames:
+            stock_sheet = workbook[stock]
+            line = 2
+            while True:
+                if stock_sheet[f'D{line}'].value is None:
+                    break
+
+                date = stock_sheet[f'D{line}'].value
+                qtd = stock_sheet[f'E{line}'].value
+                price = stock_sheet[f'F{line}'].value
+                taxes = stock_sheet[f'H{line}'].value
+
+                stock_upload.upload_transaction(stock, price, qtd, date, taxes)
+
+                line += 1
+
+
+if __name__ == '__main__':
+    stock_file_name = 'stock_teste.xlsx'
+
+    stock_upload = StockUpload('localhost', '8000')
+    stock_upload.load()
+
+    excel(stock_file_name, stock_upload)
