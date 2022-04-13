@@ -20,7 +20,7 @@ class TransferViewSet(viewsets.ModelViewSet):
     serializer_class = TransferSerializer
 
     def get_queryset(self):
-        return Transfer.objects.filter(account=self.kwargs['account_pk'])
+        return Transfer.objects.filter(from_transaction__account=self.kwargs['account_pk'])
 
 
 class ChartOfAccountViewSet(viewsets.ModelViewSet):

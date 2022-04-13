@@ -26,5 +26,5 @@ accounts_router = routers.NestedSimpleRouter(
     router, r'accounts', lookup='account')
 accounts_router.register(
     r'transactions', TransactionViewSet, basename='account-transaction')
-accounts_router.register(r'tranfers', TransferViewSet,
+accounts_router.register(r'transfers', TransferViewSet,
                          basename='account-transfer')

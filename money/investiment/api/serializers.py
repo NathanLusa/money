@@ -12,11 +12,11 @@ class StockSerializer(serializers.ModelSerializer):
 class StockPriceSerializer(serializers.ModelSerializer):
     class Meta:
         model = StockPrice
-        fields = '__all__'
+        fields = ['price', 'date', ]
 
 
 # class StockTransactionSerializer(serializers.HyperlinkedModelSerializer):
 class StockTransactionSerializer(serializers.ModelSerializer):
     class Meta:
         model = StockTransaction
-        fields = '__all__'
+        fields = ['transaction_type', 'price', 'quantity', 'date', 'taxes', ]

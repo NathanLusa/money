@@ -23,6 +23,7 @@ class StockListView(CrudListView):
         {'field': 'id', 'label': '#'},
         {'field': 'name', 'label': 'Name'},
         {'field': 'symbol', 'label': 'Symbol'},
+        {'field': 'account', 'label': 'Account'},
     ]
     class_view = StockClassView
 
