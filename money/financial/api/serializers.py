@@ -12,7 +12,8 @@ class AccountSerializer(serializers.ModelSerializer):
 class TransactionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Transaction
-        fields = '__all__'
+        fields = ['amount', 'description', 'date',
+                  'chart_of_account_detail', 'status', 'type', ]
 
 
 class TransferSerializer(serializers.ModelSerializer):

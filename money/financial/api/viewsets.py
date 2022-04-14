@@ -15,6 +15,9 @@ class TransactionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return Transaction.objects.filter(account=self.kwargs['account_pk'])
 
+    def perform_create(self, serializer):
+        serializer.save(account_id=self.kwargs['account_pk'])
+
 
 class TransferViewSet(viewsets.ModelViewSet):
     serializer_class = TransferSerializer
