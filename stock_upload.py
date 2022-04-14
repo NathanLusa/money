@@ -145,7 +145,7 @@ def excel(path, stock_upload):
 
                 line += 1
 
-    for i in range(2, 15):
+    for i in range(2, 25):
         account_1 = aux_sheet[f'J{i}'].value
         date = aux_sheet[f'K{i}'].value
         amount = aux_sheet[f'L{i}'].value
