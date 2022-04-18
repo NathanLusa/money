@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block main %}
+<div>
+    <h1>Hello money!</h1>
+
+    {% for object in transactions %}
+    <p>{{object}} -- {{object.stock__get_last_price}}</p>
+    {% endfor %}
+
+</div>
+{% endblock %}

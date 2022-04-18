@@ -19,13 +19,15 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from core import views
+from investiment.views import dashboard
 from api import router, stocks_router, accounts_router, chart_of_accounts_router
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('', views.index, name='index'),
+    # path('', views.index, name='index'),
+    path('', dashboard, name='index'),
 
     path('api/', include(router.urls)),
     path('api/', include(stocks_router.urls)),

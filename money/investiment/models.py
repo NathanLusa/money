@@ -12,9 +12,6 @@ class Stock(BaseModel):
     name = models.CharField(max_length=100)
     symbol = models.CharField(max_length=6)
 
-    def __str__(self):
-        return f'{self.symbol} - {self.name}'
-
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -22,6 +19,9 @@ class Stock(BaseModel):
                 'account',
                 name="%(app_label)s_%(class)s_unique")
         ]
+
+    def __str__(self):
+        return f'{self.symbol} - {self.name}'
 
 
 class StockPrice(BaseModel):
