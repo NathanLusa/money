@@ -1,6 +1,7 @@
-from django.db.models import Sum
+from django.db.models import Sum, Q
+from django.db.models.functions import Coalesce
 
-from .models import StockTransaction
+from .models import Stock, StockTransaction, StockPrice
 
 
 def get_stocks_positions():
@@ -12,7 +13,9 @@ def get_stocks_positions():
         'stock__symbol',
         'stock__name',
     ).annotate(
-        quantity=Sum('quantity')
+        quantity=Coalesce(Sum('quantity', filter=Q(transaction_type=StockTransaction.BUY)), 0) -
+        Coalesce(Sum('quantity', filter=Q(
+            transaction_type=StockTransaction.SELL)), 0),
     )
     # print(stocks)
 
