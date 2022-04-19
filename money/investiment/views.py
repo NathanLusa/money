@@ -79,6 +79,9 @@ class StockPriceListView(CrudListView):
     ]
     class_view = StockPriceClassView
 
+    def get_ordering(self):
+        return ['stock', 'date']
+
 
 class StockPriceCreateView(CrudCreateView):
     model = StockPrice

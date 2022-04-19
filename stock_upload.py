@@ -1,6 +1,7 @@
 import requests
 from decimal import Decimal
 from openpyxl import load_workbook
+from yfinance import Ticker
 
 
 class StockUpload():
@@ -33,6 +34,13 @@ class StockUpload():
             if res.status_code == 200:
                 stock['transactions'] = res.json()
 
+    def __load_stock_prices(self):
+        for stock in self.__stock_list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/prices/')
+            if res.status_code == 200:
+                stock['prices'] = res.json()
+
     def __get_json_account_transaction(self, amount, description, date, type):
         return {
             "amount": str(round(Decimal(amount), 2)),
@@ -52,11 +60,18 @@ class StockUpload():
             "taxes": str(round(Decimal(taxes), 2)),
         }
 
+    def __get_json_price(self, price, date):
+        return {
+            "price": str(round(Decimal(price), 2)),
+            "date": date.strftime("%Y-%m-%d"),
+        }
+
     def load(self):
         self.__load_accounts()
         self.__load_account_transactions()
         self.__load_stocks()
         self.__load_stock_transactions()
+        self.__load_stock_prices()
 
     def get_account(self, account_name):
         return next((acc for acc in self.__accounts if acc["name"] == account_name), None)
@@ -98,12 +113,30 @@ class StockUpload():
                     return True
         return False
 
+    def has_price(self, stock, price, date):
+        json = self.__get_json_price(price, date)
+        if 'prices' in stock:
+            for price in stock['prices']:
+                if price['date'] == json['date']:
+                    return True
+        return False
+
     def upload_transaction(self, stock_symbol, price, quantity, date, taxes):
         stock = self.get_stock(stock_symbol)
 
         if stock and (not self.has_transaction(stock, price, quantity, date, taxes)):
             res = requests.post(
                 f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/transactions/', json=self.__get_json_transaction(price, quantity, date, taxes))
+
+            if res.status_code != 201:
+                raise print(res.json())
+
+    def upload_price(self, stock_symbol, price, date):
+        stock = self.get_stock(stock_symbol)
+
+        if stock and (not self.has_price(stock, price, date)):
+            res = requests.post(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/prices/', json=self.__get_json_price(price, date))
 
             if res.status_code != 201:
                 raise print(res.json())
@@ -123,6 +156,18 @@ def excel(path, stock_upload):
     carteira_sheet = workbook['Carteira']
     aux_sheet = workbook['Aux']
 
+    # Stock prices
+    for i in range(2, 20):
+        stock = carteira_sheet[f'B{i}'].value
+        try:
+            ticker = Ticker(f'{stock}.SA')
+            hist = ticker.history(start='2022-04-10')
+            for index, date in enumerate(hist.Close.index):
+                stock_upload.upload_price(stock, hist.Close[index], date)
+        except:
+            raise Exception(f'Erro no ticket {stock}')
+
+    # Stocks Transactions
     for i in range(2, 20):
         stock = carteira_sheet[f'B{i}'].value
         stock_type = carteira_sheet[f'L{i}'].value
@@ -145,6 +190,7 @@ def excel(path, stock_upload):
 
                 line += 1
 
+    # Accounts Transactions
     for i in range(2, 25):
         account_1 = aux_sheet[f'J{i}'].value
         date = aux_sheet[f'K{i}'].value
