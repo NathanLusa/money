@@ -149,6 +149,9 @@ class TransactionListView(CrudListView):
     ]
     class_view = TransactionClassView
 
+    def get_ordering(self):
+        return 'date'
+
 
 class TransactionCreateView(CrudCreateView):
     model = Transaction
