@@ -4,8 +4,31 @@
 <div>
     <h1>Hello money!</h1>
 
-    {% for object in transactions %}
-    <p>{{object}} -- {{object.stock__get_last_price}}</p>
+    <div class="table-responsive">
+        <table class="table table-striped table-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Cotation</th>
+                    <th scope="col">PM</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in stocks %}
+                <tr>
+                    <td>{{ stock.symbol }}</td>
+                    <td>{{ stock.quantity }}</td>
+                    <td>{{ stock.last_price }}</td>
+                    <td>{{ stock.pm }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% for stock in stocks %}
+    <p>{{ stock }}</p>
     {% endfor %}
 
 </div>

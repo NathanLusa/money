@@ -8,14 +8,10 @@ from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteV
 
 
 def dashboard(request):
-    # stock_transactions = StockTransaction.objects.all().select_related('stock')
-    stocks_positions = get_stocks_positions()
-    # accounts = Account.objects.all()
+    stocks = get_stocks_positions()
 
-    # return render(request, "index.html", context={'transactions': stock_transactions})
     return render(request, "dashboard.html", context={
-        'transactions': stocks_positions,
-        # 'accounts': accounts,
+        'stocks': stocks,
     })
 
 

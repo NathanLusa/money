@@ -1,58 +1,36 @@
-from django.db.models import Sum, Q, Max, OuterRef, Subquery, F
+from django.db.models import Sum, Q, Max, OuterRef, Subquery, FloatField, F, Avg
 from django.db.models.functions import Coalesce
 
 from .models import Stock, StockTransaction, StockPrice
 
 
 def get_stocks_positions():
-    # stocks = StockTransaction.objects.filter(
-    #     # stock__symbol='HGLG11'
-    # ).select_related(
-    #     'stock'
-    # ).values(
-    #     'stock__symbol',
-    #     'stock__name',
-    # ).annotate(
-    #     quantity=Coalesce(Sum('quantity', filter=Q(transaction_type=StockTransaction.BUY)), 0) -
-    #     Coalesce(Sum('quantity', filter=Q(
-    #         transaction_type=StockTransaction.SELL)), 0),
-    # )
-
-    sub = StockPrice.objects.filter(
-        stock=OuterRef('stock_id')
+    sub_last_price = StockPrice.objects.filter(
+        stock=OuterRef('pk')
     ).order_by(
         '-date'
-    ).values(
-        'pk',
     )
 
-    last_prices = StockPrice.objects.values(
-        'stock__symbol',
-    ).annotate(
-        max_date=Subquery(sub.values('pk')[:1])
-    )
-    print(last_prices.query)
-
-# SELECT "investiment_stock"."symbol",
-#                  (SELECT U0."id"
-# 				     FROM "investiment_stockprice" U0
-# 				 WHERE U0."stock_id" = ("investiment_stockprice"."stock_id")
-# 				  order by U0."date" desc
-# 				  LIMIT 1) AS "max_date"
-#   FROM "investiment_stockprice"
-#   INNER JOIN "investiment_stock" ON ("investiment_stockprice"."stock_id" = "investiment_stock"."id")
-# group by investiment_stock.symbol
-
-    stocks = Stock.objects.all().values(
+    stocks = Stock.objects.values(
         'symbol',
         'name',
     ).annotate(
-        quantity=Coalesce(Sum('transactions__quantity', filter=Q(transactions__transaction_type=StockTransaction.BUY)), 0) -
-        Coalesce(Sum('transactions__quantity', filter=Q(
+        quantity_buy=Coalesce(Sum('transactions__quantity', filter=Q(
+            transactions__transaction_type=StockTransaction.BUY)), 0),
+        quantity_sell=Coalesce(Sum('transactions__quantity', filter=Q(
             transactions__transaction_type=StockTransaction.SELL)), 0),
-        # ).annotate(
-        #     last_price=Max('prices__date'),
+        quantity=(F('quantity_buy') - F('quantity_sell')),
+    ).annotate(
+        last_price=Subquery(sub_last_price.values('price')[:1]),
+    ).annotate(
+        buy_value=Coalesce(Sum(
+            F('transactions__quantity') *
+            (F('transactions__price') +
+             (F('transactions__taxes')/F('transactions__quantity'))),
+            filter=Q(transactions__transaction_type=StockTransaction.BUY),
+            output_field=FloatField()), 0.0),
+    ).annotate(
+        pm=Coalesce(F('buy_value') / F('quantity_buy'), 0.0)
     )
     # print(stocks.query)
-
     return stocks
