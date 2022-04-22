@@ -4,52 +4,18 @@ from openpyxl import load_workbook
 from yfinance import Ticker
 
 
-class StockUpload():
-    __stock_list = []
-    __accounts = []
-
+class BaseUpload():
     def __init__(self, ip, port):
         self.ip = ip
         self.port = port
 
-    def __load_accounts(self):
-        res = requests.get(f'http://{self.ip}:{self.port}/api/accounts/')
-        self.__accounts = res.json()
 
-    def __load_account_transactions(self):
-        for account in self.__accounts:
-            res = requests.get(
-                f'http://{self.ip}:{self.port}/api/accounts/{account["id"]}/transactions/')
-            if res.status_code == 200:
-                account['transactions'] = res.json()
+class StockUpload(BaseUpload):
+    __list = []
 
-    def __load_stocks(self):
-        res = requests.get(f'http://{self.ip}:{self.port}/api/stocks/')
-        self.__stock_list = res.json()
-
-    def __load_stock_transactions(self):
-        for stock in self.__stock_list:
-            res = requests.get(
-                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/transactions/')
-            if res.status_code == 200:
-                stock['transactions'] = res.json()
-
-    def __load_stock_prices(self):
-        for stock in self.__stock_list:
-            res = requests.get(
-                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/prices/')
-            if res.status_code == 200:
-                stock['prices'] = res.json()
-
-    def __get_json_account_transaction(self, amount, description, date, type):
-        return {
-            "amount": str(round(Decimal(amount), 2)),
-            "description": description,
-            "date": date.strftime("%Y-%m-%d"),
-            "chart_of_account_detail": None,
-            "status": "Pending",
-            "type": type,
-        }
+    def __init__(self, ip, port, account_upload):
+        super().__init__(ip, port)
+        self.account_upload = account_upload
 
     def __get_json_transaction(self, price, quantity, date, taxes):
         return {
@@ -66,24 +32,55 @@ class StockUpload():
             "date": date.strftime("%Y-%m-%d"),
         }
 
-    def load(self):
-        self.__load_accounts()
-        self.__load_account_transactions()
-        self.__load_stocks()
-        self.__load_stock_transactions()
-        self.__load_stock_prices()
+    def __load_stocks(self):
+        res = requests.get(f'http://{self.ip}:{self.port}/api/stocks/')
+        self.__list = res.json()
 
-    def get_account(self, account_name):
-        return next((acc for acc in self.__accounts if acc["name"] == account_name), None)
+    def __load_transactions(self):
+        for stock in self.__list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/transactions/')
+            if res.status_code == 200:
+                stock['transactions'] = res.json()
+
+    def __load_prices(self):
+        for stock in self.__list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/prices/')
+            if res.status_code == 200:
+                stock['prices'] = res.json()
+
+    def load(self):
+        self.__load_stocks()
+        self.__load_transactions()
+        self.__load_prices()
 
     def get_stock(self, stock_symbol):
-        return next((stock for stock in self.__stock_list if stock["symbol"] == stock_symbol), None)
+        return next((stock for stock in self.__list if stock["symbol"] == stock_symbol), None)
+
+    def has_price(self, stock, price, date):
+        json = self.__get_json_price(price, date)
+        if 'prices' in stock:
+            for price in stock['prices']:
+                if price['date'] == json['date']:
+                    return True
+        return False
+
+    def upload_price(self, stock_symbol, price, date):
+        stock = self.get_stock(stock_symbol)
+
+        if stock and (not self.has_price(stock, price, date)):
+            res = requests.post(
+                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/prices/', json=self.__get_json_price(price, date))
+
+            if res.status_code != 201:
+                raise print(res.json())
 
     def add_stock(self, stock_symbol, stock_type):
         stock = self.get_stock(stock_symbol)
         if not stock:
             account_name = "Broker B" if stock_type == "FII" else "Broker A"
-            account = self.get_account(account_name)
+            account = self.account_upload.get_account(account_name)
             if account:
                 res = requests.post(f'http://{self.ip}:{self.port}/api/stocks/', json={
                     "name": stock_symbol,
@@ -91,33 +88,16 @@ class StockUpload():
                     "account": account["id"],
                 })
                 if res.status_code == 201:
-                    self.__stock_list.append(res.json())
+                    self.__list.append(res.json())
                 else:
                     print(res.status_code)
                     print(res.json())
-
-    def has_account_transaction(self, account, amount, description, date, type):
-        json = self.__get_json_account_transaction(
-            amount, description, date, type)
-        if 'transactions' in account:
-            for transaction in account['transactions']:
-                if transaction == json:
-                    return True
-        return False
 
     def has_transaction(self, stock, price, quantity, date, taxes):
         json = self.__get_json_transaction(price, quantity, date, taxes)
         if 'transactions' in stock:
             for transaction in stock['transactions']:
                 if transaction == json:
-                    return True
-        return False
-
-    def has_price(self, stock, price, date):
-        json = self.__get_json_price(price, date)
-        if 'prices' in stock:
-            for price in stock['prices']:
-                if price['date'] == json['date']:
                     return True
         return False
 
@@ -131,15 +111,51 @@ class StockUpload():
             if res.status_code != 201:
                 raise print(res.json())
 
-    def upload_price(self, stock_symbol, price, date):
-        stock = self.get_stock(stock_symbol)
 
-        if stock and (not self.has_price(stock, price, date)):
-            res = requests.post(
-                f'http://{self.ip}:{self.port}/api/stocks/{stock["id"]}/prices/', json=self.__get_json_price(price, date))
+class WalletUpload(BaseUpload):
+    def load(self):
+        pass
 
-            if res.status_code != 201:
-                raise print(res.json())
+
+class AccountUpload(BaseUpload):
+    __list = []
+
+    def __get_json_account_transaction(self, amount, description, date, type):
+        return {
+            "amount": str(round(Decimal(amount), 2)),
+            "description": description,
+            "date": date.strftime("%Y-%m-%d"),
+            "chart_of_account_detail": None,
+            "status": "Pending",
+            "type": type,
+        }
+
+    def __load_accounts(self):
+        res = requests.get(f'http://{self.ip}:{self.port}/api/accounts/')
+        self.__list = res.json()
+
+    def __load_account_transactions(self):
+        for account in self.__list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/accounts/{account["id"]}/transactions/')
+            if res.status_code == 200:
+                account['transactions'] = res.json()
+
+    def load(self):
+        self.__load_accounts()
+        self.__load_account_transactions()
+
+    def get_account(self, account_name):
+        return next((acc for acc in self.__list if acc["name"] == account_name), None)
+
+    def has_account_transaction(self, account, amount, description, date, type):
+        json = self.__get_json_account_transaction(
+            amount, description, date, type)
+        if 'transactions' in account:
+            for transaction in account['transactions']:
+                if transaction == json:
+                    return True
+        return False
 
     def upload_account_transaction(self, account_name, amount, description, date, type):
         account = self.get_account(account_name)
@@ -151,28 +167,31 @@ class StockUpload():
                 raise print(res.json())
 
 
-def excel(path, stock_upload):
+class MoneyUpload(BaseUpload):
+
+    def __init__(self, ip, port):
+        super().__init__(ip, port)
+        self.account_upload = AccountUpload(ip, port)
+        self.account_upload.load()
+
+        self.stock_upload = StockUpload(ip, port, self.account_upload)
+        self.stock_upload.load()
+
+        self.wallet_upload = WalletUpload(ip, port)
+        self.wallet_upload.load()
+
+
+def excel(path, money_upload):
     workbook = load_workbook(filename=path)
     carteira_sheet = workbook['Carteira']
     aux_sheet = workbook['Aux']
-
-    # Stock prices
-    for i in range(2, 20):
-        stock = carteira_sheet[f'B{i}'].value
-        try:
-            ticker = Ticker(f'{stock}.SA')
-            hist = ticker.history(start='2022-04-10')
-            for index, date in enumerate(hist.Close.index):
-                stock_upload.upload_price(stock, hist.Close[index], date)
-        except:
-            raise Exception(f'Erro no ticket {stock}')
 
     # Stocks Transactions
     for i in range(2, 20):
         stock = carteira_sheet[f'B{i}'].value
         stock_type = carteira_sheet[f'L{i}'].value
 
-        stock_upload.add_stock(stock, stock_type)
+        money_upload.stock_upload.add_stock(stock, stock_type)
 
         if stock in workbook.sheetnames:
             stock_sheet = workbook[stock]
@@ -186,9 +205,22 @@ def excel(path, stock_upload):
                 price = stock_sheet[f'F{line}'].value
                 taxes = stock_sheet[f'H{line}'].value
 
-                stock_upload.upload_transaction(stock, price, qtd, date, taxes)
+                money_upload.stock_upload.upload_transaction(
+                    stock, price, qtd, date, taxes)
 
                 line += 1
+
+    # Stock prices
+    for i in range(2, 20):
+        stock = carteira_sheet[f'B{i}'].value
+        try:
+            ticker = Ticker(f'{stock}.SA')
+            hist = ticker.history(start='2022-04-10')
+            for index, date in enumerate(hist.Close.index):
+                money_upload.stock_upload.upload_price(
+                    stock, hist.Close[index], date)
+        except:
+            raise Exception(f'Erro no ticket {stock}')
 
     # Accounts Transactions
     for i in range(2, 25):
@@ -200,16 +232,15 @@ def excel(path, stock_upload):
         if amount < 0:
             account_1, account_2 = account_2, account_1
 
-        stock_upload.upload_account_transaction(
+        money_upload.account_upload.upload_account_transaction(
             account_1, abs(amount), '-', date, 'Credit')
-        stock_upload.upload_account_transaction(
+        money_upload.account_upload.upload_account_transaction(
             account_2, abs(amount), '-', date, 'Debit')
 
 
 if __name__ == '__main__':
     stock_file_name = 'stock_teste.xlsx'
 
-    stock_upload = StockUpload('localhost', '8000')
-    stock_upload.load()
+    money_upload = MoneyUpload('localhost', '8000')
 
-    excel(stock_file_name, stock_upload)
+    excel(stock_file_name, money_upload)
