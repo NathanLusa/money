@@ -1,7 +1,7 @@
 from django.urls import reverse_lazy
 from django.shortcuts import render
 
-from .facade import get_stocks_positions
+from .facade import get_stocks_positions, get_wallet_stocks_positions
 from .forms import StockForm, StockPriceForm, StockTransactionForm, WalletForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockTransaction, Wallet, WalletTransaction
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
@@ -9,9 +9,11 @@ from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteV
 
 def dashboard(request):
     stocks = get_stocks_positions()
+    wallet_stocks = get_wallet_stocks_positions('Main')
 
     return render(request, "dashboard.html", context={
         'stocks': stocks,
+        'wallet_stocks': wallet_stocks,
     })
 
 
@@ -218,4 +220,3 @@ class WalletTransactionUpdateView(CrudUpdateView):
 class WalletTransactionDeleteView(CrudDeleteView):
     model = WalletTransaction
     class_view = WalletTransactionClassView
-

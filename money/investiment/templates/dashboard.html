@@ -4,7 +4,44 @@
 
 {% block main %}
 <div>
-    <h1>Hello money!</h1>
+    <h1>Wallet stocks</h1>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-sm">
+            <thead>
+                <tr>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Quantity</th>
+                    <!-- Necessário -->
+                    <th scope="col">Cotation</th>
+                    <th scope="col">PM</th>
+                    <th scope="col">Cust</th>
+                    <th scope="col">Actual Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in wallet_stocks %}
+
+                {% if stock.cust > stock.total_value %}
+                {% define "text-danger" as gain_loss %}
+                {% else %}
+                {% define "text-success" as gain_loss %}
+                {% endif %}
+
+                <tr>
+                    <td><span class="{{gain_loss}}">{{ stock.symbol }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.quantity }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.last_price }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.pm }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.cust }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.total_value }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h1>Stocks</h1>
 
     <div class="table-responsive">
         <table class="table table-striped table-sm">
@@ -41,9 +78,6 @@
         </table>
     </div>
 
-    <!-- {% for stock in stocks %}
-    <p>{{ stock }}</p>
-    {% endfor %} -->
 
 </div>
 {% endblock %}
