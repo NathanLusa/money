@@ -20,7 +20,7 @@ from django.conf.urls.static import static
 
 from core import views
 from investiment.views import dashboard
-from api import router, stocks_router, accounts_router, chart_of_accounts_router
+from api import router, stocks_router, accounts_router, chart_of_accounts_router, wallets_router
 
 
 urlpatterns = [
@@ -33,6 +33,7 @@ urlpatterns = [
     path('api/', include(stocks_router.urls)),
     path('api/', include(accounts_router.urls)),
     path('api/', include(chart_of_accounts_router.urls)),
+    path('api/', include(wallets_router.urls)),
     path('api-auth/', include('rest_framework.urls')),
 
     path('', include('financial.urls')),

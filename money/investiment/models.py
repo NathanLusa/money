@@ -56,3 +56,33 @@ class StockTransaction(BaseModel):
 
     def __str__(self):
         return f'{self.stock.name} {self.date}'
+
+
+class Wallet(BaseModel):
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+
+class WalletTransaction(BaseModel):
+    wallet = models.ForeignKey(
+        Wallet, on_delete=models.CASCADE, related_name='transactions')
+    stock = models.ForeignKey(
+        Stock, on_delete=models.CASCADE, related_name='wallet_transactions')
+
+    BUY, SELL = 'buy', 'sell'
+    TRANSACTION_TYPE_CHOICES = (
+        (BUY, _('Buy')),
+        (SELL, _('Sell')),
+    )
+    transaction_type = models.CharField(
+        max_length=4, choices=TRANSACTION_TYPE_CHOICES, default=BUY)
+
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField()
+    date = models.DateField()
+    taxes = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f'{self.wallet.name} - {self.stock.name}'

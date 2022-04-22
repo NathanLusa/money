@@ -1,7 +1,7 @@
 from core.forms import BaseModelForm
 from core.fields import DateField
 
-from .models import Stock, StockPrice, StockTransaction
+from .models import Stock, StockPrice, StockTransaction, Wallet, WalletTransaction
 
 
 class StockForm(BaseModelForm):
@@ -24,4 +24,19 @@ class StockTransactionForm(BaseModelForm):
     class Meta:
         model = StockTransaction
         fields = ['stock', 'transaction_type',
+                  'price', 'quantity', 'date', 'taxes']
+
+
+class WalletForm(BaseModelForm):
+    class Meta:
+        model = Wallet
+        fields = ['name', ]
+
+
+class WalletTransactionForm(BaseModelForm):
+    date = DateField()
+
+    class Meta:
+        model = WalletTransaction
+        fields = ['wallet', 'stock', 'transaction_type',
                   'price', 'quantity', 'date', 'taxes']
