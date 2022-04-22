@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% load define_action %}
+
 {% block main %}
 <div>
     <h1>Hello money!</h1>
@@ -10,26 +12,38 @@
                 <tr>
                     <th scope="col">Stock</th>
                     <th scope="col">Quantity</th>
+                    <!-- Necessário -->
                     <th scope="col">Cotation</th>
                     <th scope="col">PM</th>
+                    <th scope="col">Cust</th>
+                    <th scope="col">Actual Value</th>
                 </tr>
             </thead>
             <tbody>
                 {% for stock in stocks %}
+
+                {% if stock.cust > stock.total_value %}
+                {% define "text-danger" as gain_loss %}
+                {% else %}
+                {% define "text-success" as gain_loss %}
+                {% endif %}
+
                 <tr>
-                    <td>{{ stock.symbol }}</td>
-                    <td>{{ stock.quantity }}</td>
-                    <td>{{ stock.last_price }}</td>
-                    <td>{{ stock.pm }}</td>
+                    <td><span class="{{gain_loss}}">{{ stock.symbol }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.quantity }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.last_price }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.pm }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.cust }}</span></td>
+                    <td><span class="{{gain_loss}}">{{ stock.total_value }}</span></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-    {% for stock in stocks %}
+    <!-- {% for stock in stocks %}
     <p>{{ stock }}</p>
-    {% endfor %}
+    {% endfor %} -->
 
 </div>
 {% endblock %}

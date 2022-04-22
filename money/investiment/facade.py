@@ -6,31 +6,26 @@ from .models import Stock, StockTransaction, StockPrice
 
 def get_stocks_positions():
     sub_last_price = StockPrice.objects.filter(
-        stock=OuterRef('pk')
-    ).order_by(
-        '-date'
-    )
+        stock=OuterRef('pk')).order_by('-date')
+    quantity_sell = Coalesce(Sum('transactions__quantity', filter=Q(
+        transactions__transaction_type=StockTransaction.SELL)), 0)
+    quantity_buy = Coalesce(Sum('transactions__quantity', filter=Q(
+        transactions__transaction_type=StockTransaction.BUY)), 0)
+    buy_value = Coalesce(Sum(F('transactions__quantity') * (F('transactions__price') + (F('transactions__taxes')/F('transactions__quantity'))),
+                             filter=Q(transactions__transaction_type=StockTransaction.BUY), output_field=FloatField()), 0.0)
 
     stocks = Stock.objects.values(
         'symbol',
         'name',
     ).annotate(
-        quantity_buy=Coalesce(Sum('transactions__quantity', filter=Q(
-            transactions__transaction_type=StockTransaction.BUY)), 0),
-        quantity_sell=Coalesce(Sum('transactions__quantity', filter=Q(
-            transactions__transaction_type=StockTransaction.SELL)), 0),
-        quantity=(F('quantity_buy') - F('quantity_sell')),
+        quantity=(quantity_buy - quantity_sell),
     ).annotate(
         last_price=Subquery(sub_last_price.values('price')[:1]),
     ).annotate(
-        buy_value=Coalesce(Sum(
-            F('transactions__quantity') *
-            (F('transactions__price') +
-             (F('transactions__taxes')/F('transactions__quantity'))),
-            filter=Q(transactions__transaction_type=StockTransaction.BUY),
-            output_field=FloatField()), 0.0),
+        pm=Coalesce(buy_value / quantity_buy, 0.0)
     ).annotate(
-        pm=Coalesce(F('buy_value') / F('quantity_buy'), 0.0)
+        cust=buy_value,
+        total_value=F('last_price') * F('quantity')
     )
     # print(stocks.query)
     return stocks
