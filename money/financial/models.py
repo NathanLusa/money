@@ -42,6 +42,9 @@ class Account(CrudNameModelMixin):
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default=PENDING)
 
+    class Meta:
+        unique_together = ('name', 'type')
+
 
 class Transaction(BaseModel):
     account = models.ForeignKey(

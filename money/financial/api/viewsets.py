@@ -1,4 +1,5 @@
-from rest_framework import viewsets
+from rest_framework import status, viewsets
+from rest_framework.response import Response
 
 from financial.models import Account, Transaction, Transfer, ChartOfAccount, ChartOfAccountDetail
 from .serializers import AccountSerializer, TransactionSerializer, TransferSerializer, ChartOfAccountSerializer, ChartOfAccountDetailSerializer
@@ -7,6 +8,14 @@ from .serializers import AccountSerializer, TransactionSerializer, TransferSeria
 class AccountViewSet(viewsets.ModelViewSet):
     queryset = Account.objects.all()
     serializer_class = AccountSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(
+            data=request.data, many=isinstance(request.data, list))
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
 class TransactionViewSet(viewsets.ModelViewSet):
