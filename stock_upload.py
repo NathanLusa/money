@@ -113,8 +113,58 @@ class StockUpload(BaseUpload):
 
 
 class WalletUpload(BaseUpload):
+    __list = []
+
+    def __init__(self, ip, port, stock_upload):
+        super().__init__(ip, port)
+        self.stock_upload = stock_upload
+
+    def __get_json_transaction(self, stock, price, quantity, date, taxes):
+        return {
+            "stock": stock["id"],
+            "transaction_type": "buy" if quantity > 0 else "sell",
+            "price": str(round(Decimal(price), 2)),
+            "quantity": abs(quantity),
+            "date": date.strftime("%Y-%m-%d"),
+            "taxes": str(round(Decimal(taxes), 2)),
+        }
+
+    def __load_wallets(self):
+        res = requests.get(f'http://{self.ip}:{self.port}/api/wallets/')
+        self.__list = res.json()
+
+    def __load_wallets_transactions(self):
+        for wallet in self.__list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/transactions/')
+            if res.status_code == 200:
+                wallet['transactions'] = res.json()
+
     def load(self):
-        pass
+        self.__load_wallets()
+        self.__load_wallets_transactions()
+
+    def get_wallet(self, wallet_name):
+        return next((wallet for wallet in self.__list if wallet["name"] == wallet_name), None)
+
+    def has_transaction(self, wallet, stock, price, quantity, date, taxes):
+        json = self.__get_json_transaction(stock, price, quantity, date, taxes)
+        if 'transactions' in wallet:
+            for transaction in wallet['transactions']:
+                if transaction == json:
+                    return True
+        return False
+
+    def upload_transaction(self, wallet_name, stock_symbol, price, quantity, date, taxes):
+        wallet = self.get_wallet(wallet_name)
+        stock = self.stock_upload.get_stock(stock_symbol)
+
+        if wallet and stock and (not self.has_transaction(wallet, stock, price, quantity, date, taxes)):
+            res = requests.post(
+                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/transactions/', json=self.__get_json_transaction(stock, price, quantity, date, taxes))
+
+            if res.status_code != 201:
+                raise print(res.json())
 
 
 class AccountUpload(BaseUpload):
@@ -177,7 +227,7 @@ class MoneyUpload(BaseUpload):
         self.stock_upload = StockUpload(ip, port, self.account_upload)
         self.stock_upload.load()
 
-        self.wallet_upload = WalletUpload(ip, port)
+        self.wallet_upload = WalletUpload(ip, port, self.stock_upload)
         self.wallet_upload.load()
 
 
@@ -186,13 +236,18 @@ def excel(path, money_upload):
     carteira_sheet = workbook['Carteira']
     aux_sheet = workbook['Aux']
 
-    # Stocks Transactions
+    stock_list = []
     for i in range(2, 20):
-        stock = carteira_sheet[f'B{i}'].value
-        stock_type = carteira_sheet[f'L{i}'].value
+        stock = {
+            'symbol': carteira_sheet[f'B{i}'].value, 'type': carteira_sheet[f'L{i}'].value}
+        stock_list.append(stock)
+        money_upload.stock_upload.add_stock(stock['symbol'], stock['type'])
 
-        money_upload.stock_upload.add_stock(stock, stock_type)
+    # Stocks Transactions/Prices
+    for stock in stock_list:
+        stock = stock['symbol']
 
+        # Upload transactions
         if stock in workbook.sheetnames:
             stock_sheet = workbook[stock]
             line = 2
@@ -207,12 +262,12 @@ def excel(path, money_upload):
 
                 money_upload.stock_upload.upload_transaction(
                     stock, price, qtd, date, taxes)
+                money_upload.wallet_upload.upload_transaction(
+                    'Main', stock, price, qtd, date, taxes)
 
                 line += 1
 
-    # Stock prices
-    for i in range(2, 20):
-        stock = carteira_sheet[f'B{i}'].value
+        # Upload prices
         try:
             ticker = Ticker(f'{stock}.SA')
             hist = ticker.history(start='2022-04-10')
