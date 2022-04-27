@@ -1,7 +1,7 @@
 import requests
 from decimal import Decimal
 from openpyxl import load_workbook
-from yfinance import Ticker
+from stock_price import get_stock_price
 
 
 class BaseUpload():
@@ -268,14 +268,11 @@ def excel(path, money_upload):
                 line += 1
 
         # Upload prices
-        try:
-            ticker = Ticker(f'{stock}.SA')
-            hist = ticker.history(start='2022-04-10')
-            for index, date in enumerate(hist.Close.index):
-                money_upload.stock_upload.upload_price(
-                    stock, hist.Close[index], date)
-        except:
-            raise Exception(f'Erro no ticket {stock}')
+        prices = get_stock_price(stock, start='2022-04-10')
+        for price in prices:
+            print(stock, price)
+            money_upload.stock_upload.upload_price(
+                stock, price['price'], price['date'])
 
     # Accounts Transactions
     for i in range(2, 25):
