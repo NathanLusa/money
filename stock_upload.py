@@ -1,7 +1,7 @@
 import requests
 from decimal import Decimal
 from openpyxl import load_workbook
-from stock_price import get_stock_price
+from money.stock_price import get_stock_price
 
 
 class BaseUpload():

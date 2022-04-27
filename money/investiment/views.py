@@ -1,10 +1,14 @@
+from datetime import date, timedelta
 from django.urls import reverse_lazy
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.db.models import F, Max, Min
+from django.db.models.functions import Coalesce
 
 from .facade import get_stocks_positions, get_wallet_stocks_positions
 from .forms import StockForm, StockPriceForm, StockTransactionForm, WalletForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockTransaction, Wallet, WalletTransaction
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
+from stock_price import get_stock_price
 
 
 def dashboard(request):
@@ -15,6 +19,43 @@ def dashboard(request):
         'stocks': stocks,
         'wallet_stocks': wallet_stocks,
     })
+
+
+def load_stock_prices(request):
+    stocks = Stock.objects.annotate(
+        first_price=Min('prices__date'),
+        first_transaction=Min('transactions__date'),
+    ).filter(
+        first_transaction__lt=F('first_price')
+    ).order_by('symbol')
+
+    for stock in stocks:
+        start_date = stock.first_transaction
+        end_date = stock.first_price
+
+        prices = get_stock_price(stock.symbol, start_date, end_date)
+        for price in prices:
+            StockPrice.objects.create(
+                stock=stock, date=price['date'], price=price['price'])
+
+    current_date = date.today()
+    stocks = Stock.objects.annotate(
+        last_price=Coalesce(
+            Max('prices__date'),
+            Min('transactions__date')
+        ),
+    ).filter(
+        last_price__lt=current_date - timedelta(days=1)
+    ).order_by('symbol')
+
+    for stock in stocks:
+        prices = get_stock_price(
+            stock.symbol, stock.last_price + timedelta(days=1), current_date)
+        for price in prices:
+            StockPrice.objects.create(
+                stock=stock, date=price['date'], price=price['price'])
+
+    return redirect(reverse_lazy('index'))
 
 
 class StockClassView(CrudClassView):
