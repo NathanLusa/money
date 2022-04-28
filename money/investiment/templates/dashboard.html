@@ -25,7 +25,7 @@
             <tbody>
                 {% for stock in wallet_stocks %}
 
-                {% if stock.cust > stock.total_value %}
+                {% if stock.pm > stock.last_price %}
                 {% define "text-danger" as gain_loss %}
                 {% else %}
                 {% define "text-success" as gain_loss %}
