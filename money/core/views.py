@@ -23,6 +23,7 @@ class CrudClassView():
     success_url = None
 
     list_class_view_name = None
+    view_class_view_name = None
     create_class_view_name = None
     update_class_view_name = None
     delete_class_view_name = None
@@ -35,6 +36,8 @@ class CrudClassView():
         self.model_label = self.model._meta.verbose_name_plural.title()
         self.list_url_name = self.model._meta.model_name + \
             '-list' if self.list_class_view_name else None
+        self.view_url_name = self.model._meta.model_name + \
+            '-view' if self.view_class_view_name else None
         self.create_url_name = self.model._meta.model_name + \
             '-create' if self.create_class_view_name else None
         self.update_url_name = self.model._meta.model_name + \
@@ -46,6 +49,8 @@ class CrudClassView():
 
         self.list_class_view = getattr(
             module, self.list_class_view_name) if self.list_class_view_name else None
+        self.view_class_view = getattr(
+            module, self.view_class_view_name) if self.view_class_view_name else None
         self.create_class_view = getattr(
             module, self.create_class_view_name) if self.create_class_view_name else None
         self.update_class_view = getattr(
@@ -60,6 +65,16 @@ class CrudListView(ListView):
 
     def get_model_label(self):
         return self.model._meta.verbose_name_plural.title()
+
+    def get_success_url(self):
+        if self.class_view:
+            return self.class_view.success_url
+        return super().get_success_url()
+
+
+class CrudViewView(UpdateView):
+    template_name = 'forms/view.html'
+    class_view = None
 
     def get_success_url(self):
         if self.class_view:
