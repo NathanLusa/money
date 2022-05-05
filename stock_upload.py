@@ -275,7 +275,7 @@ def excel(path, money_upload):
                 stock, price['price'], price['date'])
 
     # Accounts Transactions
-    for i in range(2, 25):
+    for i in range(2, 27):
         account_1 = aux_sheet[f'J{i}'].value
         date = aux_sheet[f'K{i}'].value
         amount = aux_sheet[f'L{i}'].value
