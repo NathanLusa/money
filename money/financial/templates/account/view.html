@@ -1,0 +1,19 @@
+{% extends 'forms/base.html' %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<h4>{{ account.pk }} - {{ account }} VISUALIZAÇÃO</h4>
+
+<p>Name: {{account.name}}</p>
+<p>Type: {{account.type}}</p>
+<p>Status: {{account.statys}}</p>
+
+<br>
+
+{% for transaction in transactions %}
+<p>{{transaction}}</p>
+{% endfor %}
+
+{% endblock %}

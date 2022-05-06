@@ -1,9 +1,8 @@
 from django.urls import reverse_lazy
 
-
 from .forms import AccountForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
-from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
+from core.views import CrudListView, CrudViewView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
 
 
 class AccountClassView(CrudClassView):
@@ -12,6 +11,7 @@ class AccountClassView(CrudClassView):
     success_url = reverse_lazy('account-list')
 
     list_class_view_name = 'AccountListView'
+    view_class_view_name = 'AccountViewView'
     create_class_view_name = 'AccountCreateView'
     update_class_view_name = 'AccountUpdateView'
     delete_class_view_name = 'AccountDeleteView'
@@ -26,6 +26,20 @@ class AccountListView(CrudListView):
         {'field': 'status', 'label': 'Status'},
     ]
     class_view = AccountClassView
+
+
+class AccountViewView(CrudViewView):
+    model = Account
+    form_class = AccountForm
+    class_view = AccountClassView
+    context_object_name = 'account'
+    template_name = 'account/view.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['transactions'] = Transaction.objects.filter(
+            account=context['object'])
+        return context
 
 
 class AccountCreateView(CrudCreateView):
