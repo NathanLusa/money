@@ -7,7 +7,7 @@ from django.db.models.functions import Coalesce
 from .facade import get_stocks_positions, get_wallet_stocks_positions
 from .forms import StockForm, StockPriceForm, StockTransactionForm, WalletForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockTransaction, Wallet, WalletTransaction
-from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
+from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
 
 
@@ -64,6 +64,7 @@ class StockClassView(CrudClassView):
     success_url = reverse_lazy('stock-list')
 
     list_class_view_name = 'StockListView'
+    view_class_view_name = 'StockViewView'
     create_class_view_name = 'StockCreateView'
     update_class_view_name = 'StockUpdateView'
     delete_class_view_name = 'StockDeleteView'
@@ -78,6 +79,20 @@ class StockListView(CrudListView):
         {'field': 'account', 'label': 'Account'},
     ]
     class_view = StockClassView
+
+
+class StockViewView(CrudViewView):
+    model = Stock
+    form_class = StockForm
+    class_view = StockClassView
+    context_object_name = 'stock'
+    template_name = 'stock/view.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['transactions'] = StockTransaction.objects.filter(
+            stock=context['object']).order_by('date')
+        return context
 
 
 class StockCreateView(CrudCreateView):

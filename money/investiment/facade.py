@@ -15,6 +15,7 @@ def get_stocks_positions():
                              filter=Q(transactions__transaction_type=StockTransaction.BUY), output_field=FloatField()), 0.0)
 
     stocks = Stock.objects.values(
+        'pk',
         'symbol',
     ).annotate(
         quantity=(quantity_buy - quantity_sell),
@@ -40,7 +41,9 @@ def get_wallet_stocks_positions(wallet_name):
     buy_value = Coalesce(Sum(F('transactions__quantity') * (F('transactions__price') + (F('transactions__taxes')/F('transactions__quantity'))),
                              filter=Q(transactions__transaction_type=WalletTransaction.BUY), output_field=FloatField()), 0.0)
 
-    stocks = Wallet.objects.filter(
+    stocks = Wallet.objects.values(
+        'transactions__stock__pk',
+    ).filter(
         name=wallet_name
     ).annotate(
         symbol=F('transactions__stock__symbol'),

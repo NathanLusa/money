@@ -32,7 +32,13 @@
                 {% endif %}
 
                 <tr>
-                    <td><span class="{{gain_loss}}">{{ stock.symbol }}</span></td>
+                    <td>
+                        <a href="{% url 'stock-view' stock.transactions__stock__pk %}">
+                            <span class="{{gain_loss}}">
+                                {{ stock.symbol }}
+                            </span>
+                        </a>
+                    </td>
                     <td><span class="{{gain_loss}}">{{ stock.quantity }}</span></td>
                     <td><span class="{{gain_loss}}">{{ stock.last_price }}</span></td>
                     <td><span class="{{gain_loss}}">{{ stock.pm }}</span></td>
@@ -69,7 +75,13 @@
                 {% endif %}
 
                 <tr>
-                    <td><span class="{{gain_loss}}">{{ stock.symbol }}</span></td>
+                    <td>
+                        <a href="{% url 'stock-view' stock.pk %}">
+                            <span class="{{gain_loss}}">
+                                {{ stock.symbol }}
+                            </span>
+                        </a>
+                    </td>
                     <td><span class="{{gain_loss}}">{{ stock.quantity }}</span></td>
                     <td><span class="{{gain_loss}}">{{ stock.last_price }}</span></td>
                     <td><span class="{{gain_loss}}">{{ stock.pm }}</span></td>
