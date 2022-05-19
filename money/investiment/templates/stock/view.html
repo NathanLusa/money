@@ -24,7 +24,7 @@
         <tbody>
             {% for transaction in transactions %}
 
-            {% if transaction.transaction_type == "SELL" %}
+            {% if transaction.transaction_type == "sell" %}
             {% define "text-danger" as gain_loss %}
             {% else %}
             {% define "text-success" as gain_loss %}

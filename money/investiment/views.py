@@ -12,12 +12,15 @@ from stock_price import get_stock_price
 
 
 def dashboard(request):
-    stocks = get_stocks_positions()
+    date_filter = request.GET['date'] if 'date' in request.GET else date.today(
+    ).strftime('%Y-%m-%d')
+    stocks = get_stocks_positions(date_filter)
     wallet_stocks = get_wallet_stocks_positions('Main')
 
     return render(request, "dashboard.html", context={
         'stocks': stocks,
         'wallet_stocks': wallet_stocks,
+        'date_filter': date_filter,
     })
 
 

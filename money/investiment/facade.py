@@ -4,9 +4,11 @@ from django.db.models.functions import Coalesce
 from .models import Stock, StockTransaction, StockPrice, Wallet, WalletTransaction
 
 
-def get_stocks_positions():
+def get_stocks_positions(date_filter):
     sub_last_price = StockPrice.objects.filter(
-        stock=OuterRef('pk')).order_by('-date')
+        stock=OuterRef('pk'),
+        date__lte=date_filter
+    ).order_by('-date')
     quantity_sell = Coalesce(Sum('transactions__quantity', filter=Q(
         transactions__transaction_type=StockTransaction.SELL)), 0)
     quantity_buy = Coalesce(Sum('transactions__quantity', filter=Q(
@@ -14,9 +16,12 @@ def get_stocks_positions():
     buy_value = Coalesce(Sum(F('transactions__quantity') * (F('transactions__price') + (F('transactions__taxes')/F('transactions__quantity'))),
                              filter=Q(transactions__transaction_type=StockTransaction.BUY), output_field=FloatField()), 0.0)
 
-    stocks = Stock.objects.values(
+    stocks = Stock.objects.filter(
+        transactions__date__lte=date_filter
+    ).values(
         'pk',
         'symbol',
+        'account__name',
     ).annotate(
         quantity=(quantity_buy - quantity_sell),
     ).annotate(
