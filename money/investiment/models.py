@@ -2,6 +2,8 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
+from localflavor.br.models import BRCNPJField
+
 from core.models import BaseModel
 from financial.models import Account
 
@@ -11,6 +13,7 @@ class Stock(BaseModel):
         Account, on_delete=models.CASCADE, related_name='stocks')
     name = models.CharField(max_length=100)
     symbol = models.CharField(max_length=6)
+    cnpj = BRCNPJField(null=True, blank=True)
 
     class Meta:
         constraints = [

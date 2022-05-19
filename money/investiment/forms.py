@@ -1,13 +1,17 @@
 from core.forms import BaseModelForm
 from core.fields import DateField
 
+from localflavor.br.forms import BRCNPJField
+
 from .models import Stock, StockPrice, StockTransaction, Wallet, WalletTransaction
 
 
 class StockForm(BaseModelForm):
+    cnpj = BRCNPJField(min_length=16)
+
     class Meta:
         model = Stock
-        fields = ['account', 'name', 'symbol']
+        fields = ['account', 'name', 'symbol', 'cnpj']
 
 
 class StockPriceForm(BaseModelForm):
