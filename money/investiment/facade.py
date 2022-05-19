@@ -21,6 +21,8 @@ def get_stocks_positions(date_filter):
     ).values(
         'pk',
         'symbol',
+        'name',
+        'cnpj',
         'account__name',
     ).annotate(
         quantity=(quantity_buy - quantity_sell),

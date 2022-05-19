@@ -97,8 +97,9 @@
                 <td><span class="{{gain_loss}}">{{ stock.pm }}</span></td>
                 <td><span class="{{gain_loss}}">{{ stock.cust }}</span></td>
                 <td><span class="{{gain_loss}}">{{ stock.total_value }}</span></td>
-                <td><span class="{{gain_loss}}">{{ stock.symbol }} / {{ stock.quantity }} / NOME /
-                        {{ stock.account__name }} INVESTIMENTOS {{ stock.cust }}</span></td>
+                <td><span class="{{gain_loss}}">{{ stock.symbol }} / {{ stock.quantity }} / {{ stock.name }} /
+                        {{ stock.account__name }} INVESTIMENTOS -- {{ stock.cust }} --
+                        {{ stock.cnpj }}</span></td>
             </tr>
             {% endfor %}
         </tbody>
