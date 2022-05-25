@@ -29,7 +29,8 @@ def get_stocks_positions(date_filter):
     ).annotate(
         last_price=Subquery(sub_last_price.values('price')[:1]),
     ).annotate(
-        pm=Coalesce(buy_value / quantity_buy, 0.0)
+        pm=Coalesce(buy_value / quantity_buy, 0.0),
+        ir_value=F('quantity') * F('pm'),
     ).annotate(
         cust=buy_value,
         total_value=F('last_price') * F('quantity')
