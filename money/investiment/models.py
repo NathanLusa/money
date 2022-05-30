@@ -15,6 +15,16 @@ class Stock(BaseModel):
     symbol = models.CharField(max_length=6)
     cnpj = BRCNPJField(null=True, blank=True)
 
+    STOCK, FII, ETF, BDR, FIAGRO = 'STOCK', 'FII', 'ETF', 'BDR', 'FIAGRO'
+    STOCK_TYPE = (
+        (STOCK, _('Stock')),
+        (FII, _('FII')),
+        (ETF, _('ETF')),
+        (BDR, _('BDR')),
+        (FIAGRO, _('FIAgro')),
+    )
+    type = models.CharField(max_length=10, choices=STOCK_TYPE, default=STOCK)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(

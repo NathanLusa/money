@@ -11,7 +11,7 @@ class StockForm(BaseModelForm):
 
     class Meta:
         model = Stock
-        fields = ['account', 'name', 'symbol', 'cnpj']
+        fields = ['account', 'name', 'symbol', 'cnpj', 'type', ]
 
 
 class StockPriceForm(BaseModelForm):

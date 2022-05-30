@@ -85,6 +85,7 @@ class StockUpload(BaseUpload):
                 res = requests.post(f'http://{self.ip}:{self.port}/api/stocks/', json={
                     "name": stock_symbol,
                     "symbol": stock_symbol,
+                    "type": stock_type,
                     "account": account["id"],
                 })
                 if res.status_code == 201:
@@ -238,8 +239,9 @@ def excel(path, money_upload):
 
     stock_list = []
     for i in range(2, 20):
+        stock_type = carteira_sheet[f'L{i}'].value if carteira_sheet[f'L{i}'].value != 'Ação' else 'STOCK'
         stock = {
-            'symbol': carteira_sheet[f'B{i}'].value, 'type': carteira_sheet[f'L{i}'].value}
+            'symbol': carteira_sheet[f'B{i}'].value, 'type': stock_type}
         stock_list.append(stock)
         money_upload.stock_upload.add_stock(stock['symbol'], stock['type'])
 
