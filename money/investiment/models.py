@@ -9,8 +9,8 @@ from financial.models import Account
 
 
 class Stock(BaseModel):
-    name = models.CharField(max_length=100)
-    symbol = models.CharField(max_length=6)
+    name = models.CharField(max_length=100, blank=False, null=False)
+    symbol = models.CharField(max_length=6, blank=False, null=False)
     cnpj = BRCNPJField(null=True, blank=True)
 
     STOCK, FII, ETF, BDR, FIAGRO = 'STOCK', 'FII', 'ETF', 'BDR', 'FIAGRO'
@@ -21,7 +21,11 @@ class Stock(BaseModel):
         (BDR, _('BDR')),
         (FIAGRO, _('FIAgro')),
     )
-    type = models.CharField(max_length=10, choices=STOCK_TYPE, default=STOCK)
+    type = models.CharField(max_length=10, choices=STOCK_TYPE,
+                            default=STOCK, blank=False, null=False)
+    market_cap = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0)
+    # sector = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(
