@@ -1,7 +1,7 @@
 from rest_framework import viewsets
 
-from investiment.models import Stock, StockPrice, Wallet, WalletTransaction
-from .serializers import StockSerializer, StockPriceSerializer, WalletSerializer, WalletTransactionSerializer
+from investiment.models import Stock, StockPrice, StockDividends, Wallet, WalletTransaction
+from .serializers import StockSerializer, StockPriceSerializer, StockDividendsSerializer, WalletSerializer, WalletTransactionSerializer
 
 
 class StockViewSet(viewsets.ModelViewSet):
@@ -14,6 +14,16 @@ class StockPriceViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return StockPrice.objects.filter(stock=self.kwargs['stock_pk'])
+
+    def perform_create(self, serializer):
+        serializer.save(stock_id=self.kwargs['stock_pk'])
+
+
+class StockDividendsViewSet(viewsets.ModelViewSet):
+    serializer_class = StockDividendsSerializer
+
+    def get_queryset(self):
+        return StockDividends.objects.filter(stock=self.kwargs['stock_pk'])
 
     def perform_create(self, serializer):
         serializer.save(stock_id=self.kwargs['stock_pk'])

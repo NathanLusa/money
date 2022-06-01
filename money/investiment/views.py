@@ -5,8 +5,8 @@ from django.db.models import F, Max, Min
 from django.db.models.functions import Coalesce
 
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockPriceForm, WalletForm, WalletTransactionForm
-from .models import Stock, StockPrice, Wallet, WalletTransaction
+from .forms import StockForm, StockPriceForm, StockDividendsForm, WalletForm, WalletTransactionForm
+from .models import Stock, StockPrice, StockDividends, Wallet, WalletTransaction
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
 
@@ -154,6 +154,50 @@ class StockPriceUpdateView(CrudUpdateView):
 class StockPriceDeleteView(CrudDeleteView):
     model = StockPrice
     class_view = StockPriceClassView
+
+
+class StockDividendsClassView(CrudClassView):
+    model = StockDividends
+    form_class = StockDividendsForm
+    success_url = reverse_lazy('stockdividends-list')
+
+    list_class_view_name = 'StockDividendsListView'
+    create_class_view_name = 'StockDividendsCreateView'
+    update_class_view_name = 'StockDividendsUpdateView'
+    delete_class_view_name = 'StockDividendsDeleteView'
+
+
+class StockDividendsListView(CrudListView):
+    model = StockDividends
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'stock', 'label': 'Stock'},
+        {'field': 'ex_date', 'label': 'Ex. Date'},
+        {'field': 'pay_date', 'label': 'Pay Date'},
+        {'field': 'value', 'label': 'Value'},
+        {'field': 'type', 'label': 'Type'},
+    ]
+    class_view = StockDividendsClassView
+
+    def get_ordering(self):
+        return ['stock', 'pay_date']
+
+
+class StockDividendsCreateView(CrudCreateView):
+    model = StockDividends
+    form_class = StockDividendsForm
+    class_view = StockDividendsClassView
+
+
+class StockDividendsUpdateView(CrudUpdateView):
+    model = StockDividends
+    form_class = StockDividendsForm
+    class_view = StockDividendsClassView
+
+
+class StockDividendsDeleteView(CrudDeleteView):
+    model = StockDividends
+    class_view = StockDividendsClassView
 
 
 class WalletClassView(CrudClassView):

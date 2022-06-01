@@ -48,6 +48,29 @@ class StockPrice(BaseModel):
         return f'{self.stock.name} {self.date}'
 
 
+class StockDividends(BaseModel):
+    stock = models.ForeignKey(
+        Stock, on_delete=models.CASCADE, related_name='dividends')
+    ex_date = models.DateField()
+    pay_date = models.DateField()
+    value = models.DecimalField(max_digits=12, decimal_places=8)
+
+    DIVIDEND, JCP, YIELD = 'DIVIDEND', 'JCP', 'YIELD'
+    DIVIDEND_TYPE = (
+        (DIVIDEND, _('Dividend')),
+        (JCP, _('JCP')),
+        (YIELD, _('Yield')),
+    )
+    type = models.CharField(max_length=10, choices=DIVIDEND_TYPE,
+                            default=DIVIDEND, blank=False, null=False)
+
+    class Meta:
+        unique_together = ('stock', 'pay_date', 'type')
+
+    def __str__(self):
+        return f'{self.stock.name} {self.date}'
+
+
 class Wallet(BaseModel):
     name = models.CharField(max_length=100)
 
