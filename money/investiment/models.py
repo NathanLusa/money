@@ -9,8 +9,6 @@ from financial.models import Account
 
 
 class Stock(BaseModel):
-    account = models.ForeignKey(
-        Account, on_delete=models.CASCADE, related_name='stocks')
     name = models.CharField(max_length=100)
     symbol = models.CharField(max_length=6)
     cnpj = BRCNPJField(null=True, blank=True)
@@ -26,12 +24,8 @@ class Stock(BaseModel):
     type = models.CharField(max_length=10, choices=STOCK_TYPE, default=STOCK)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                Lower('symbol'),
-                'account',
-                name="%(app_label)s_%(class)s_unique")
-        ]
+        constraints = [models.UniqueConstraint(
+            Lower('symbol'), name="%(app_label)s_%(class)s_unique")]
 
     def __str__(self):
         return f'{self.symbol} - {self.name}'
@@ -50,27 +44,6 @@ class StockPrice(BaseModel):
         return f'{self.stock.name} {self.date}'
 
 
-class StockTransaction(BaseModel):
-    stock = models.ForeignKey(
-        Stock, on_delete=models.CASCADE, related_name='transactions')
-
-    BUY, SELL = 'buy', 'sell'
-    TRANSACTION_TYPE_CHOICES = (
-        (BUY, _('Buy')),
-        (SELL, _('Sell')),
-    )
-    transaction_type = models.CharField(
-        max_length=4, choices=TRANSACTION_TYPE_CHOICES, default=BUY)
-
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    quantity = models.PositiveIntegerField()
-    date = models.DateField()
-    taxes = models.DecimalField(max_digits=10, decimal_places=2)
-
-    def __str__(self):
-        return f'{self.stock.name} {self.date}'
-
-
 class Wallet(BaseModel):
     name = models.CharField(max_length=100)
 
@@ -83,6 +56,8 @@ class WalletTransaction(BaseModel):
         Wallet, on_delete=models.CASCADE, related_name='transactions')
     stock = models.ForeignKey(
         Stock, on_delete=models.CASCADE, related_name='wallet_transactions')
+    account = models.ForeignKey(
+        Account, on_delete=models.CASCADE, related_name='stocks')
 
     BUY, SELL = 'buy', 'sell'
     TRANSACTION_TYPE_CHOICES = (

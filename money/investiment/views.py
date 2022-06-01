@@ -4,9 +4,9 @@ from django.shortcuts import redirect, render
 from django.db.models import F, Max, Min
 from django.db.models.functions import Coalesce
 
-from .facade import get_stocks_positions, get_wallet_stocks_positions
-from .forms import StockForm, StockPriceForm, StockTransactionForm, WalletForm, WalletTransactionForm
-from .models import Stock, StockPrice, StockTransaction, Wallet, WalletTransaction
+from .facade import get_wallet_stocks_positions
+from .forms import StockForm, StockPriceForm, WalletForm, WalletTransactionForm
+from .models import Stock, StockPrice, Wallet, WalletTransaction
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
 
@@ -14,11 +14,11 @@ from stock_price import get_stock_price
 def dashboard(request):
     date_filter = request.GET['date'] if 'date' in request.GET else date.today(
     ).strftime('%Y-%m-%d')
-    stocks = get_stocks_positions(date_filter)
-    wallet_stocks = get_wallet_stocks_positions('Main')
+    # stocks = get_stocks_positions(date_filter)
+    wallet_stocks = get_wallet_stocks_positions('Main', date_filter)
 
     return render(request, "dashboard.html", context={
-        'stocks': stocks,
+        # 'stocks': stocks,
         'wallet_stocks': wallet_stocks,
         'date_filter': date_filter,
     })
@@ -27,7 +27,7 @@ def dashboard(request):
 def load_stock_prices(request):
     stocks = Stock.objects.annotate(
         first_price=Min('prices__date'),
-        first_transaction=Min('transactions__date'),
+        first_transaction=Min('wallet_transactions__date'),
     ).filter(
         first_transaction__lt=F('first_price')
     ).order_by('symbol')
@@ -45,7 +45,7 @@ def load_stock_prices(request):
     stocks = Stock.objects.annotate(
         last_price=Coalesce(
             Max('prices__date'),
-            Min('transactions__date')
+            Min('wallet_transactions__date')
         ),
     ).filter(
         last_price__lt=current_date - timedelta(days=1)
@@ -80,7 +80,6 @@ class StockListView(CrudListView):
         {'field': 'name', 'label': 'Name'},
         {'field': 'symbol', 'label': 'Symbol'},
         {'field': 'type', 'label': 'Type'},
-        {'field': 'account', 'label': 'Account'},
     ]
     class_view = StockClassView
 
@@ -94,8 +93,6 @@ class StockViewView(CrudViewView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['transactions'] = StockTransaction.objects.filter(
-            stock=context['object']).order_by('date')
         return context
 
 
@@ -158,48 +155,6 @@ class StockPriceDeleteView(CrudDeleteView):
     class_view = StockPriceClassView
 
 
-class StockTransactionClassView(CrudClassView):
-    model = StockTransaction
-    form_class = StockTransactionForm
-    success_url = reverse_lazy('stocktransaction-list')
-
-    list_class_view_name = 'StockTransactionListView'
-    create_class_view_name = 'StockTransactionCreateView'
-    update_class_view_name = 'StockTransactionUpdateView'
-    delete_class_view_name = 'StockTransactionDeleteView'
-
-
-class StockTransactionListView(CrudListView):
-    model = StockTransaction
-    grid_fields = [
-        {'field': 'id', 'label': '#'},
-        {'field': 'stock', 'label': 'Stock'},
-        {'field': 'transaction_type', 'label': 'Type'},
-        {'field': 'price', 'label': 'Price'},
-        {'field': 'quantity', 'label': 'Quantity'},
-        {'field': 'date', 'label': 'Date'},
-        {'field': 'taxes', 'label': 'Taxes'},
-    ]
-    class_view = StockTransactionClassView
-
-
-class StockTransactionCreateView(CrudCreateView):
-    model = StockTransaction
-    form_class = StockTransactionForm
-    class_view = StockTransactionClassView
-
-
-class StockTransactionUpdateView(CrudUpdateView):
-    model = StockTransaction
-    form_class = StockTransactionForm
-    class_view = StockTransactionClassView
-
-
-class StockTransactionDeleteView(CrudDeleteView):
-    model = StockTransaction
-    class_view = StockTransactionClassView
-
-
 class WalletClassView(CrudClassView):
     model = Wallet
     form_class = WalletForm
@@ -256,6 +211,7 @@ class WalletTransactionListView(CrudListView):
         {'field': 'id', 'label': '#'},
         {'field': 'wallet', 'label': 'Wallet'},
         {'field': 'stock', 'label': 'Stock'},
+        {'field': 'account', 'label': 'Account'},
         {'field': 'transaction_type', 'label': 'Type'},
         {'field': 'price', 'label': 'Price'},
         {'field': 'quantity', 'label': 'Quantity'},

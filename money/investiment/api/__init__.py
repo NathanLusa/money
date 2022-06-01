@@ -1,1 +1,1 @@
-from .viewsets import StockViewSet, StockPriceViewSet, StockTransactionViewSet, WalletViewSet, WalletTransactionViewSet
+from .viewsets import StockViewSet, StockPriceViewSet, WalletViewSet, WalletTransactionViewSet

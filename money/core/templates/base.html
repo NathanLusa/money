@@ -2,145 +2,164 @@
 
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Money app {{ version }}</title>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Money app {{ version }}</title>
+    <!-- Bootstrap CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css"
+      integrity="sha384-zCbKRCUGaJDkqS1kPbPd7TveP5iyJE0EjAuZQTgFLD2ylzuqKfdKlfG/eSrtxUkn"
+      crossorigin="anonymous"
+    />
 
-  <!-- Bootstrap CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css"
-    integrity="sha384-zCbKRCUGaJDkqS1kPbPd7TveP5iyJE0EjAuZQTgFLD2ylzuqKfdKlfG/eSrtxUkn" crossorigin="anonymous">
+    <!-- Font Awesome -->
+    <script
+      src="https://kit.fontawesome.com/your-kit-id.js"
+      crossorigin="anonymous"
+    ></script>
 
-  <!-- Font Awesome -->
-  <script src="https://kit.fontawesome.com/your-kit-id.js" crossorigin="anonymous"></script>
-
-  <style>
-    .bd-placeholder-img {
-      font-size: 1.125rem;
-      text-anchor: middle;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      user-select: none;
-    }
-
-    @media (min-width: 768px) {
-      .bd-placeholder-img-lg {
-        font-size: 3.5rem;
+    <style>
+      .bd-placeholder-img {
+        font-size: 1.125rem;
+        text-anchor: middle;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
       }
-    }
-  </style>
 
-  <!-- Custom styles for this template -->
-  <link href="{% static 'dashboard.css' %}" rel="stylesheet" />
-</head>
+      @media (min-width: 768px) {
+        .bd-placeholder-img-lg {
+          font-size: 3.5rem;
+        }
+      }
+    </style>
 
-<body>
-  <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="#">Money</a>
-    <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse"
-      data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <!-- <input class="form-control form-control-dark w-100" type="text" placeholder="Search" aria-label="Search"> -->
-    <div class="navbar-nav">
-      <div class="nav-item text-nowrap">
-        <a class="nav-link px-3" href="#">Sign out</a>
+    <!-- Custom styles for this template -->
+    <link href="{% static 'dashboard.css' %}" rel="stylesheet" />
+  </head>
+
+  <body>
+    <header
+      class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow"
+    >
+      <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="#">Money</a>
+      <button
+        class="navbar-toggler position-absolute d-md-none collapsed"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#sidebarMenu"
+        aria-controls="sidebarMenu"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <!-- <input class="form-control form-control-dark w-100" type="text" placeholder="Search" aria-label="Search"> -->
+      <div class="navbar-nav">
+        <div class="nav-item text-nowrap">
+          <a class="nav-link px-3" href="#">Sign out</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-fluid">
+      <div class="row">
+        <nav
+          id="sidebarMenu"
+          class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse"
+        >
+          <div class="position-sticky pt-3">
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a
+                  class="nav-link active"
+                  aria-current="page"
+                  href="{% url 'index' %}"
+                >
+                  <span data-feather="home"></span>
+                  Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'account-list' %}">
+                  <span data-feather="file"></span>
+                  Accounts
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'chartofaccount-list' %}">
+                  <span data-feather="file"></span>
+                  Chart of Accounts
+                </a>
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  href="{% url 'chartofaccountdetail-list' %}"
+                >
+                  <span data-feather="file"></span>
+                  Chart of Accounts - Detail
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'transaction-list' %}">
+                  <span data-feather="file"></span>
+                  Transactions
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'stock-list' %}">
+                  <span data-feather="file"></span>
+                  Stocks
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'stockprice-list' %}">
+                  <span data-feather="file"></span>
+                  Stock Prices
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'wallet-list' %}">
+                  <span data-feather="file"></span>
+                  Wallets
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'wallettransaction-list' %}">
+                  <span data-feather="file"></span>
+                  Wallet Transactions
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-md-4">
+          {% block main %} {% endblock %}
+        </main>
       </div>
     </div>
-  </header>
 
-  <div class="container-fluid">
-    <div class="row">
+    <!-- Bootstrap Bundle with Popper -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
+      integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-fQybjgWLrvvRgtW6bFlB7jaZrFsaBXjsOMm/tB9LTS58ONXgqbR9W8oWht/amnpF"
+      crossorigin="anonymous"
+    ></script>
 
-      <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
-        <div class="position-sticky pt-3">
-          <ul class="nav flex-column">
-            <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{% url 'index' %}">
-                <span data-feather="home"></span>
-                Dashboard
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'account-list' %}">
-                <span data-feather="file"></span>
-                Accounts
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'chartofaccount-list' %}">
-                <span data-feather="file"></span>
-                Chart of Accounts
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'chartofaccountdetail-list' %}">
-                <span data-feather="file"></span>
-                Chart of Accounts - Detail
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'transaction-list' %}">
-                <span data-feather="file"></span>
-                Transactions
-              </a>
-            </li>
+    <script src="{% static 'dashboard.js' %}"></script>
 
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'stock-list' %}">
-                <span data-feather="file"></span>
-                Stocks
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'stockprice-list' %}">
-                <span data-feather="file"></span>
-                Stock Prices
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'stocktransaction-list' %}">
-                <span data-feather="file"></span>
-                Stock Transactions
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'wallet-list' %}">
-                <span data-feather="file"></span>
-                Wallets
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'wallettransaction-list' %}">
-                <span data-feather="file"></span>
-                Wallet Transactions
-              </a>
-            </li>
-
-          </ul>
-        </div>
-      </nav>
-
-      <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-md-4">
-        {% block main %} {% endblock %}
-      </main>
-    </div>
-  </div>
-
-  <!-- Bootstrap Bundle with Popper -->
-  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
-    integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-fQybjgWLrvvRgtW6bFlB7jaZrFsaBXjsOMm/tB9LTS58ONXgqbR9W8oWht/amnpF" crossorigin="anonymous">
-  </script>
-
-  <script src="{% static 'dashboard.js' %}"></script>
-
-  {% block script %} {% endblock %}
-</body>
-
+    {% block script %} {% endblock %}
+  </body>
 </html>
