@@ -9,6 +9,7 @@ from .forms import StockForm, StockPriceForm, StockDividendsForm, WalletForm, Wa
 from .models import Stock, StockPrice, StockDividends, Wallet, WalletTransaction
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
+from stock_info import get_info
 
 
 def dashboard(request):
@@ -57,6 +58,15 @@ def load_stock_prices(request):
         for price in prices:
             StockPrice.objects.create(
                 stock=stock, date=price['date'], price=price['price'])
+
+    return redirect(reverse_lazy('index'))
+
+
+def load_stock_info(requests):
+    stocks = Stock.objects.all()
+
+    for stock in stocks:
+        print(stock.type, stock.symbol, get_info(stock.symbol, stock.type))
 
     return redirect(reverse_lazy('index'))
 
