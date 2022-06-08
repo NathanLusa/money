@@ -1,0 +1,30 @@
+{% load tags %}
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                {% for field in grid_fields %}
+                <th scope="col">{{ field.label }}</th>
+                {% endfor %}
+                {% if class_view %}
+                <th scope="col">Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for object in object_list %}
+            <tr>
+                {% for field in grid_fields %}
+                <td>{{ object|get_field:field.field }}</td>
+                {% endfor %}
+
+                {% if class_view %}
+                {% include "includes/table_actions.html" with class_view=class_view %}
+                {% endif %}
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
