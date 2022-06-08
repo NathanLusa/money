@@ -56,7 +56,7 @@ class StockInfoFII(StockInfoBase):
                 if div.span and div.span.text.upper() == 'PATRIMÔNIO':
                     market_cap = div.findAll('span')[1].text.strip().split(
                         ' ')[1].replace('.', '').replace(',', '.')
-                    return market_cap / 100
+                    return int(market_cap) / 100 if market_cap else 0
 
     def get_info(self):
         return {
@@ -78,7 +78,7 @@ class StockInfoStock(StockInfoBase):
                 if 'PATRIMÔNIO' in h3.text.upper():
                     strong = h3.parent.parent.find('strong', class_='value')
                     market_cap = strong.text.strip().replace('.', '').replace(',', '.')
-                    return market_cap / 100
+                    return int(market_cap) / 100 if market_cap else 0
 
     def get_info(self):
         return {
@@ -100,7 +100,7 @@ class StockInfoETF(StockInfoBase):
                 if 'PATRIMÔNIO' in span.text.upper():
                     strong = span.parent.find('strong', class_='value')
                     market_cap = strong.text.strip().replace('.', '').replace(',', '.')
-                    return market_cap / 100
+                    return int(market_cap) / 100 if market_cap else 0
 
     def get_info(self):
         return {

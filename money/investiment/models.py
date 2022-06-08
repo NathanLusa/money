@@ -23,13 +23,14 @@ class Stock(BaseModel):
     )
     type = models.CharField(max_length=10, choices=STOCK_TYPE,
                             default=STOCK, blank=False, null=False)
-    market_cap = models.DecimalField(
-        max_digits=10, decimal_places=2, default=0)
-    # sector = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(
             Lower('symbol'), name="%(app_label)s_%(class)s_unique")]
+
+    @property
+    def has_info(self):
+        return hasattr(self, 'info')
 
     def __str__(self):
         return f'{self.symbol} - {self.name}'
@@ -69,6 +70,17 @@ class StockDividends(BaseModel):
 
     def __str__(self):
         return f'{self.stock.name} {self.date}'
+
+
+class StockInfo(BaseModel):
+    stock = models.OneToOneField(
+        Stock, on_delete=models.CASCADE, related_name='info')
+    market_cap = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0)
+    # sector = models.CharField(max_length=100, blank=True, null=True)
+
+    def __str__(self):
+        return f'{self.stock.name}'
 
 
 class Wallet(BaseModel):

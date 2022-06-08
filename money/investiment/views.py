@@ -5,8 +5,8 @@ from django.db.models import F, Max, Min
 from django.db.models.functions import Coalesce
 
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockPriceForm, StockDividendsForm, WalletForm, WalletTransactionForm
-from .models import Stock, StockPrice, StockDividends, Wallet, WalletTransaction
+from .forms import StockForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
+from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
 from stock_info import get_info
@@ -66,7 +66,15 @@ def load_stock_info(requests):
     stocks = Stock.objects.all()
 
     for stock in stocks:
-        print(stock.type, stock.symbol, get_info(stock.symbol, stock.type))
+        info = get_info(stock.symbol, stock.type)
+        if not stock.has_info:
+            stock_info = StockInfo.objects.create(
+                stock=stock, market_cap=info['market_cap'])
+            stock.info = stock_info
+
+        stock.info.market_cap = info['market_cap']
+        stock.info.save()
+        print(stock.type, stock.symbol, info['market_cap'])
 
     return redirect(reverse_lazy('index'))
 
@@ -208,6 +216,47 @@ class StockDividendsUpdateView(CrudUpdateView):
 class StockDividendsDeleteView(CrudDeleteView):
     model = StockDividends
     class_view = StockDividendsClassView
+
+
+class StockInfoClassView(CrudClassView):
+    model = StockInfo
+    form_class = StockInfoForm
+    success_url = reverse_lazy('stockinfo-list')
+
+    list_class_view_name = 'StockInfoListView'
+    create_class_view_name = 'StockInfoCreateView'
+    update_class_view_name = 'StockInfoUpdateView'
+    delete_class_view_name = 'StockInfoDeleteView'
+
+
+class StockInfoListView(CrudListView):
+    model = StockInfo
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'stock', 'label': 'Stock'},
+        {'field': 'market_cap', 'label': 'Market Cap'},
+    ]
+    class_view = StockInfoClassView
+
+    def get_ordering(self):
+        return ['stock']
+
+
+class StockInfoCreateView(CrudCreateView):
+    model = StockInfo
+    form_class = StockInfoForm
+    class_view = StockInfoClassView
+
+
+class StockInfoUpdateView(CrudUpdateView):
+    model = StockInfo
+    form_class = StockInfoForm
+    class_view = StockInfoClassView
+
+
+class StockInfoDeleteView(CrudDeleteView):
+    model = StockInfo
+    class_view = StockInfoClassView
 
 
 class WalletClassView(CrudClassView):
