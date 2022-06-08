@@ -13,14 +13,18 @@ from stock_info import get_info
 
 
 def dashboard(request):
+    wallet_list = Wallet.objects.all()
     date_filter = request.GET['date'] if 'date' in request.GET else date.today(
     ).strftime('%Y-%m-%d')
-    # stocks = get_stocks_positions(date_filter)
-    wallet_stocks = get_wallet_stocks_positions('Main', date_filter)
+    wallet_filter = request.GET['wallet'] if 'wallet' in request.GET else wallet_list.first(
+    ).id
+
+    wallet_stocks = get_wallet_stocks_positions(wallet_filter, date_filter)
 
     return render(request, "dashboard.html", context={
-        # 'stocks': stocks,
+        'wallet_list': wallet_list,
         'wallet_stocks': wallet_stocks,
+        'wallet_filter': wallet_filter,
         'date_filter': date_filter,
     })
 

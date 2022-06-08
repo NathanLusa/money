@@ -4,7 +4,7 @@ from django.db.models.functions import Coalesce
 from .models import StockPrice, Wallet, WalletTransaction
 
 
-def get_wallet_stocks_positions(wallet_name, date_filter):
+def get_wallet_stocks_positions(wallet_filter, date_filter):
     sub_last_price = StockPrice.objects.filter(
         stock=OuterRef('transactions__stock__pk'),
         date__lte=date_filter).order_by('-date')
@@ -16,7 +16,7 @@ def get_wallet_stocks_positions(wallet_name, date_filter):
                              filter=Q(transactions__transaction_type=WalletTransaction.BUY), output_field=FloatField()), 0.0)
 
     stocks = Wallet.objects.filter(
-        name=wallet_name,
+        pk=wallet_filter,
         transactions__date__lte=date_filter
     ).annotate(
         stock_id=F('transactions__stock__pk'),
