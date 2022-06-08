@@ -47,15 +47,21 @@ class StockInfoFII(StockInfoBase):
         super().__init__(stock)
         self.url = 'https://statusinvest.com.br/fundos-imobiliarios/{}'
 
-    def get_info(self):
+    def get_market_cap(self):
         soup = self.get_soup()
         item_list = soup.find_all('div', class_='info')
         for item in item_list:
             div_info = item.findAll('div')
             for div in div_info:
                 if div.span and div.span.text.upper() == 'PATRIMÔNIO':
-                    return div.findAll('span')[1].text.strip().split(
+                    market_cap = div.findAll('span')[1].text.strip().split(
                         ' ')[1].replace('.', '').replace(',', '.')
+                    return market_cap / 100
+
+    def get_info(self):
+        return {
+            'market_cap': self.get_market_cap(),
+        }
 
 
 class StockInfoStock(StockInfoBase):
@@ -63,7 +69,7 @@ class StockInfoStock(StockInfoBase):
         super().__init__(stock)
         self.url = 'https://statusinvest.com.br/acoes/{}'
 
-    def get_info(self):
+    def get_market_cap(self):
         soup = self.get_soup()
         item_list = soup.find_all('div', class_='info')
         for item in item_list:
@@ -71,7 +77,13 @@ class StockInfoStock(StockInfoBase):
             for h3 in h3s:
                 if 'PATRIMÔNIO' in h3.text.upper():
                     strong = h3.parent.parent.find('strong', class_='value')
-                    return strong.text.strip().replace('.', '').replace(',', '.')
+                    market_cap = strong.text.strip().replace('.', '').replace(',', '.')
+                    return market_cap / 100
+
+    def get_info(self):
+        return {
+            'market_cap': self.get_market_cap(),
+        }
 
 
 class StockInfoETF(StockInfoBase):
@@ -79,7 +91,7 @@ class StockInfoETF(StockInfoBase):
         super().__init__(stock)
         self.url = 'https://statusinvest.com.br/etfs/{}'
 
-    def get_info(self):
+    def get_market_cap(self):
         soup = self.get_soup()
         item_list = soup.find_all('div', class_='info')
         for item in item_list:
@@ -87,7 +99,13 @@ class StockInfoETF(StockInfoBase):
             for span in spans:
                 if 'PATRIMÔNIO' in span.text.upper():
                     strong = span.parent.find('strong', class_='value')
-                    return strong.text.strip().replace('.', '').replace(',', '.')
+                    market_cap = strong.text.strip().replace('.', '').replace(',', '.')
+                    return market_cap / 100
+
+    def get_info(self):
+        return {
+            'market_cap': self.get_market_cap(),
+        }
 
 
 class StockInfoBDR(StockInfoBase):
@@ -96,7 +114,7 @@ class StockInfoBDR(StockInfoBase):
         self.url = 'https://statusinvest.com.br/bdrs/{}'
 
     def get_info(self):
-        soup = self.get_soup()
+        # soup = self.get_soup()
         raise NotImplementedError
 
 
