@@ -1,3 +1,4 @@
+import json
 from django import template
 
 
@@ -17,3 +18,8 @@ register = template.Library()
 @register.filter('get_field')
 def get_field(instance, field_name):
     return getattr(instance, field_name) or ''
+
+
+@register.filter('get_dict')
+def get_dict(param):
+    return json.loads(param.replace("'", "\""))

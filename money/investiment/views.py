@@ -98,7 +98,6 @@ class StockListView(CrudListView):
         {'field': 'name', 'label': 'Name'},
         {'field': 'symbol', 'label': 'Symbol'},
         {'field': 'type', 'label': 'Type'},
-        {'field': 'market_cap', 'label': 'Market Cap'},
     ]
     class_view = StockClassView
 
@@ -112,6 +111,21 @@ class StockViewView(CrudViewView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        transactions = WalletTransaction.objects.filter(
+            wallet__name='Main', stock=self.object)
+        context['transactions'] = transactions
+
+        transaction_grid_fields = [
+            {'field': 'id', 'label': '#'},
+            {'field': 'account', 'label': 'Account'},
+            {'field': 'transaction_type', 'label': 'Type'},
+            {'field': 'price', 'label': 'Price'},
+            {'field': 'quantity', 'label': 'Quantity'},
+            {'field': 'date', 'label': 'Date'},
+            {'field': 'taxes', 'label': 'Taxes'},
+        ]
+        context['transaction_grid_fields'] = transaction_grid_fields
+
         return context
 
 
