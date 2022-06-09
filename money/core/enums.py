@@ -10,3 +10,4 @@ class FormatType(enum.Enum):
     DATETIME = 'datetime'
     DECIMAL = 'decimal'
     TIME = 'time'
+    INTEGER = 'integer'

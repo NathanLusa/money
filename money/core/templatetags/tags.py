@@ -30,15 +30,17 @@ def get_dict(param):
 @register.filter('format')
 def format(value, arg):
     match arg:
-        case FormatType.CURRENCY:
+        case FormatType.CURRENCY | FormatType.CURRENCY.value:
             return "R$ {:,.2f}".format(value if value else 0)
-        case FormatType.DATE:
+        case FormatType.DATE | FormatType.DATE.value:
             return value.strftime('%d/%m/%Y')
-        case FormatType.DATETIME:
+        case FormatType.DATETIME | FormatType.DATETIME.value:
             return value.strftime('%d/%m/%Y %H:%M:%S')
-        case FormatType.DECIMAL:
+        case FormatType.DECIMAL | FormatType.DECIMAL.value:
             return "R$ {:,.2f}".format(value if value else 0)
-        case FormatType.TIME:
+        case FormatType.TIME | FormatType.TIME.value:
             return value.strftime('%H:%M:%S')
+        case FormatType.INTEGER | FormatType.INTEGER.value:
+            return value if value else 0
 
     return value
