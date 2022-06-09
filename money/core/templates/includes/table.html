@@ -16,7 +16,13 @@
             {% for object in object_list %}
             <tr>
                 {% for field in grid_fields %}
-                <td>{{ object|get_field:field.field }}</td>
+                {% with value=object|get_field:field.field %}
+                {% if field.format %}
+                <td>{{ value|format:field.format }}</td>
+                {% else %}
+                <td>{{ value }}</td>
+                {% endif %}
+                {% endwith %}
                 {% endfor %}
 
                 {% if class_view %}

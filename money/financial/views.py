@@ -2,6 +2,7 @@ from django.urls import reverse_lazy
 
 from .forms import AccountForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
+from core.enums import FormatType
 from core.views import CrudListView, CrudViewView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
 
 
@@ -156,9 +157,9 @@ class TransactionListView(CrudListView):
         {'field': 'id', 'label': '#'},
         {'field': 'account', 'label': 'Account'},
         {'field': 'description', 'label': 'Description'},
-        {'field': 'date', 'label': 'Data'},
-        {'field': 'amount', 'label': 'Amount'},
-        {'field': 'status', 'label': 'Statys'},
+        {'field': 'date', 'label': 'Data', 'format': FormatType.DATE},
+        {'field': 'amount', 'label': 'Amount', 'format': FormatType.CURRENCY},
+        {'field': 'status', 'label': 'Status'},
         {'field': 'type', 'label': 'Type'},
     ]
     class_view = TransactionClassView

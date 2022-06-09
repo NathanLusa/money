@@ -7,6 +7,7 @@ from django.db.models.functions import Coalesce
 from .facade import get_wallet_stocks_positions
 from .forms import StockForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction
+from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
 from stock_info import get_info
@@ -120,13 +121,12 @@ class StockViewView(CrudViewView):
         context['transactions'] = transactions
 
         transaction_grid_fields = [
-            {'field': 'id', 'label': '#'},
             {'field': 'account', 'label': 'Account'},
             {'field': 'transaction_type', 'label': 'Type'},
-            {'field': 'price', 'label': 'Price'},
+            {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
             {'field': 'quantity', 'label': 'Quantity'},
-            {'field': 'date', 'label': 'Date'},
-            {'field': 'taxes', 'label': 'Taxes'},
+            {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+            {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
         ]
         context['transaction_grid_fields'] = transaction_grid_fields
 
@@ -166,8 +166,8 @@ class StockPriceListView(CrudListView):
     grid_fields = [
         {'field': 'id', 'label': '#'},
         {'field': 'stock', 'label': 'Stock'},
-        {'field': 'price', 'label': 'Price'},
-        {'field': 'date', 'label': 'Date'},
+        {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
+        {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
     ]
     class_view = StockPriceClassView
 
@@ -208,9 +208,9 @@ class StockDividendsListView(CrudListView):
     grid_fields = [
         {'field': 'id', 'label': '#'},
         {'field': 'stock', 'label': 'Stock'},
-        {'field': 'ex_date', 'label': 'Ex. Date'},
-        {'field': 'pay_date', 'label': 'Pay Date'},
-        {'field': 'value', 'label': 'Value'},
+        {'field': 'ex_date', 'label': 'Ex. Date', 'format': FormatType.DATE},
+        {'field': 'pay_date', 'label': 'Pay Date', 'format': FormatType.DATE},
+        {'field': 'value', 'label': 'Value', 'format': FormatType.CURRENCY},
         {'field': 'type', 'label': 'Type'},
     ]
     class_view = StockDividendsClassView
@@ -252,7 +252,8 @@ class StockInfoListView(CrudListView):
     grid_fields = [
         {'field': 'id', 'label': '#'},
         {'field': 'stock', 'label': 'Stock'},
-        {'field': 'market_cap', 'label': 'Market Cap'},
+        {'field': 'market_cap', 'label': 'Market Cap',
+            'format': FormatType.CURRENCY},
     ]
     class_view = StockInfoClassView
 
@@ -335,10 +336,10 @@ class WalletTransactionListView(CrudListView):
         {'field': 'stock', 'label': 'Stock'},
         {'field': 'account', 'label': 'Account'},
         {'field': 'transaction_type', 'label': 'Type'},
-        {'field': 'price', 'label': 'Price'},
+        {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
         {'field': 'quantity', 'label': 'Quantity'},
-        {'field': 'date', 'label': 'Date'},
-        {'field': 'taxes', 'label': 'Taxes'},
+        {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+        {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
     ]
     class_view = WalletTransactionClassView
 
