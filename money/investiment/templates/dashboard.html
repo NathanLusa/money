@@ -1,22 +1,24 @@
 {% extends 'base.html' %}
 
 {% load define_action %}
+{% load tags %}
 
 {% block main %}
 <div>
     <h1>Wallet stocks</h1>
     <div class="container-fluid">
-        <a href="{% url 'update_prices' %}" class="btn btn-primary btn-sm modal-link">
+        <a href="{% url 'update_prices' %}" class="btn btn-primary btn-sm">
             Atualizar preços
         </a>
-        <a href="{% url 'update_info' %}" class="btn btn-primary btn-sm modal-link">
+        <a href="{% url 'update_info' %}" class="btn btn-primary btn-sm">
             Atualizar informações
         </a>
 
         <form action="{% url 'index' %}" method="get">
-            <div class="row">
 
-                <div id="div_id_wallet" class="form-group">
+            <div class="row row-cols-5 align-items-center">
+
+                <div class="col-2 align-self-start form-group">
                     Wallet
                     <select class="custom-select" name="wallet">
                         {% for wallet in wallet_list %}
@@ -28,12 +30,15 @@
                 </div>
 
 
-                <div id="div_id_date" class="form-group"> <label for="id_date" class=" requiredField">Date
+                <div class="col-1 align-self-start form-group"> <label for="id_date" class=" requiredField">Date
                         <input type="date" name="date" value="{{ date_filter }}" class="dateinput form-control"
                             required="">
                 </div>
-                <button type="submit" class="btn btn-primary">Filter</button>
+                <div class="col-2 align-self-center">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
             </div>
+
         </form>
     </div>
 </div>
@@ -69,15 +74,14 @@
                     </a>
                 </td>
                 <td><span class="{{gain_loss}}">{{ stock.quantity }}</span></td>
-                <td><span class="{{gain_loss}}">{{ stock.last_price }}</span></td>
-                <td><span class="{{gain_loss}}">{{ stock.pm }}</span></td>
-                <td><span class="{{gain_loss}}">{{ stock.cust }}</span></td>
-                <td><span class="{{gain_loss}}">{{ stock.total_value }}</span></td>
+                <td><span class="{{gain_loss}}">{{ stock.last_price|format:'currency' }}</span></td>
+                <td><span class="{{gain_loss}}">{{ stock.pm|format:'currency' }}</span></td>
+                <td><span class="{{gain_loss}}">{{ stock.cust|format:'currency' }}</span></td>
+                <td><span class="{{gain_loss}}">{{ stock.total_value|format:'currency' }}</span></td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 
-</div>
 {% endblock %}
