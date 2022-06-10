@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from django.urls import reverse_lazy
 from django.shortcuts import redirect, render
-from django.db.models import F, Max, Min
+from django.db.models import F, Max, Min, Prefetch
 from django.db.models.functions import Coalesce
 
 from .facade import get_wallet_stocks_positions
@@ -116,11 +116,13 @@ class StockViewView(CrudViewView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        transactions = WalletTransaction.objects.filter(
-            wallet__name='Main', stock=self.object)
-        context['transactions'] = transactions
+        transactions = WalletTransaction.objects.filter(stock=self.object)
+        wallets = Wallet.objects.prefetch_related(
+            Prefetch('transactions', queryset=transactions, to_attr='wallet_transactions'))
 
-        transaction_grid_fields = [
+        context['wallets'] = wallets
+
+        grid_fields = [
             {'field': 'account', 'label': 'Account'},
             {'field': 'transaction_type', 'label': 'Type'},
             {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
@@ -128,7 +130,7 @@ class StockViewView(CrudViewView):
             {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
             {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
         ]
-        context['transaction_grid_fields'] = transaction_grid_fields
+        context['grid_fields'] = grid_fields
 
         return context
 

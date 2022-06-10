@@ -5,7 +5,15 @@
 {% block content %}
 
 <h4>{{ stock }}</h4>
+<br>
+<br>
 
-{% include "includes/table.html" with object_list=transactions grid_fields=transaction_grid_fields %}
+{% for wallet in wallets %}
+<h5>{{ wallet }}</h5>
+
+{% include "includes/table.html" with object_list=wallet.wallet_transactions grid_fields=grid_fields %}
+
+
+{% endfor %}
 
 {% endblock %}
