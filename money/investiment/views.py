@@ -5,7 +5,7 @@ from django.db.models import F, Max, Min, Prefetch
 from django.db.models.functions import Coalesce
 
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
+from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction
 from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
@@ -109,7 +109,7 @@ class StockListView(CrudListView):
 
 class StockViewView(CrudViewView):
     model = Stock
-    form_class = StockForm
+    form_class = StockViewForm
     class_view = StockClassView
     context_object_name = 'stock'
     template_name = 'stock/view.html'

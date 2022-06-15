@@ -1,4 +1,4 @@
-from core.forms import BaseModelForm
+from core.forms import BaseModelForm, BaseViewForm
 from core.fields import DateField
 
 from localflavor.br.forms import BRCNPJField
@@ -12,6 +12,10 @@ class StockForm(BaseModelForm):
     class Meta:
         model = Stock
         fields = ['name', 'symbol', 'cnpj', 'type', ]
+
+
+class StockViewForm(BaseViewForm, StockForm):
+    form_class = StockForm
 
 
 class StockPriceForm(BaseModelForm):

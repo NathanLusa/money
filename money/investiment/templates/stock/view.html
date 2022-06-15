@@ -1,19 +1,20 @@
 {% extends 'forms/base.html' %}
 
+{% load crispy_forms_tags %}
 {% load tags %}
 
 {% block content %}
-
 <h4>{{ stock }}</h4>
-<br>
-<br>
 
+{{ form|crispy }}
+
+<br>
 {% for wallet in wallets %}
+{% if wallet.wallet_transactions %}
+<br>
 <h5>{{ wallet }}</h5>
-
 {% include "includes/table.html" with object_list=wallet.wallet_transactions grid_fields=grid_fields %}
-
-
+{% endif %}
 {% endfor %}
 
 {% endblock %}
