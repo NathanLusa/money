@@ -17,7 +17,6 @@
         <form action="{% url 'index' %}" method="get">
 
             <div class="row row-cols-5 align-items-center">
-
                 <div class="col-2 align-self-start form-group">
                     Wallet
                     <select class="custom-select" name="wallet">
@@ -29,8 +28,8 @@
                     </select>
                 </div>
 
-
-                <div class="col-1 align-self-start form-group"> <label for="id_date" class=" requiredField">Date
+                <div class="col-1 align-self-start form-group"> <label for="id_date" class=" requiredField">
+                        Date
                         <input type="date" name="date" value="{{ date_filter }}" class="dateinput form-control"
                             required="">
                 </div>

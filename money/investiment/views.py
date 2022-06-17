@@ -25,7 +25,7 @@ def dashboard(request):
     return render(request, "dashboard.html", context={
         'wallet_list': wallet_list,
         'wallet_stocks': wallet_stocks,
-        'wallet_filter': wallet_filter,
+        'wallet_filter': int(wallet_filter),
         'date_filter': date_filter,
     })
 
