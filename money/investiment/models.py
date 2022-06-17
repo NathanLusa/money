@@ -35,6 +35,10 @@ class Stock(BaseModel):
     def __str__(self):
         return f'{self.symbol} - {self.name}'
 
+    def last_price(self):
+        last = self.prices.order_by('-date').first()
+        return last.price if last else 0
+
 
 class StockPrice(BaseModel):
     stock = models.ForeignKey(

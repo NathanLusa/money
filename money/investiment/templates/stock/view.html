@@ -8,6 +8,13 @@
 
 {{ form|crispy }}
 
+
+<br>
+<h4>Info</h4>
+<p>
+    <b>Last price:</b>{{ stock.last_price|format:"currency" }}<br>
+    <b>Market cap:</b>{{ stock.info.market_cap|format:"currency" }}<br>
+</p>
 <br>
 {% for wallet in wallets %}
 {% if wallet.wallet_transactions %}
