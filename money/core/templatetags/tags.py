@@ -44,3 +44,8 @@ def format(value, arg):
             return value if value else 0
 
     return value
+
+
+@register.filter('sum_field_list')
+def sum_field_list(list, field):
+    return sum([getattr(item, field) for item in list])
