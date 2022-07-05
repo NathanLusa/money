@@ -354,6 +354,7 @@ class WalletTransactionListView(CrudListView):
         {'field': 'quantity', 'label': 'Quantity'},
         {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
         {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
+        {'field': 'pm', 'label': 'PM', 'format': FormatType.CURRENCY},
     ]
     class_view = WalletTransactionClassView
 

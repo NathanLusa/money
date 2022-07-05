@@ -8,6 +8,11 @@ def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, o
     sub_last_price = StockPrice.objects.filter(
         stock=OuterRef('transactions__stock__pk'),
         date__lte=date_filter).order_by('-date')
+    sub_last_pm = WalletTransaction.objects.filter(
+        wallet=OuterRef('transactions__wallet__pk'),
+        stock=OuterRef('transactions__stock__pk'),
+        account=OuterRef('transactions__account__pk'),
+        date__lte=date_filter).order_by('-date').order_by('-pk')
     quantity_sell = Coalesce(Sum('transactions__quantity', filter=Q(
         transactions__transaction_type=WalletTransaction.SELL)), 0)
     quantity_buy = Coalesce(Sum('transactions__quantity', filter=Q(
@@ -31,15 +36,13 @@ def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, o
         quantity=(quantity_buy - quantity_sell),
     ).annotate(
         last_price=Subquery(sub_last_price.values('price')[:1]),
+        pm=Subquery(sub_last_pm.values('pm')[0:1]),
     ).annotate(
-        pm=Coalesce(buy_value / quantity_buy, 0.0),
         buy_value=buy_value,
         sell_value=sell_value,
         buy_quantity=quantity_buy,
         sell_quantity=quantity_sell,
-        # ir_value=F('quantity') * F('pm'),
     ).annotate(
-        # cust=buy_value,
         cust=F('quantity') * F('pm'),
         total_value=F('last_price') * F('quantity')
     ).order_by('symbol')
