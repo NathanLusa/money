@@ -61,6 +61,19 @@ class CrudClassView():
 class CrudListView(ListView):
     template_name = 'forms/list.html'
     class_view = None
+    ordering = ['pk']
+    paginate_by = 20
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        paginator = context['paginator']
+        page_object = context['page_obj']
+        page_object.adjusted_elided_pages = paginator.get_elided_page_range(
+            page_object.number)
+
+        context['page_obj'] = page_object
+        return context
 
     def get_model_label(self):
         return self.model._meta.verbose_name_plural.title()
