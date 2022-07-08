@@ -121,52 +121,5 @@ class WalletTransaction(BaseModel):
         return f'{self.wallet.name} - {self.stock.name}'
 
     @property
-    def total_quantity(self):
-        quantity_sell = Coalesce(Sum('quantity', filter=Q(
-            transaction_type=WalletTransaction.SELL)), 0)
-        quantity_buy = Coalesce(Sum('quantity', filter=Q(
-            transaction_type=WalletTransaction.BUY)), 0)
-
-        last_transaction = WalletTransaction.objects.filter(
-            wallet=self.wallet,
-            stock=self.stock,
-            account=self.account,
-            date__lte=self.date,
-            # pk__lte=self.pk,
-        ).aggregate(
-            total_quantity=(quantity_buy - quantity_sell),
-        )
-
-        return last_transaction['total_quantity']
-
-    @property
     def transaction_price(self):
         return self.price + (self.taxes / self.quantity)
-
-    def save(self, *args, **kwargs):
-        last_transaction = WalletTransaction.objects.filter(
-            wallet=self.wallet,
-            stock=self.stock,
-            account=self.account,
-            date__lte=self.date,
-            # pk__lt=self.pk,
-        ).order_by('-date').order_by('-pk')
-
-        if self.pk:
-            last_transaction = last_transaction.filter(pk__lt=self.pk)
-
-        last_transaction = last_transaction.first()
-
-        pm = (self.quantity * self.transaction_price) / \
-            (self.total_quantity if self.total_quantity > 0 else self.quantity)
-
-        if last_transaction:
-            pm = last_transaction.pm
-            if self.transaction_type == WalletTransaction.BUY:
-                pm = ((last_transaction.pm * last_transaction.total_quantity) +
-                      (self.quantity * self.transaction_price)) / (self.total_quantity + self.quantity)
-            elif self.total_quantity == 0:
-                pm = 0
-
-        self.pm = pm
-        super(WalletTransaction, self).save(*args, **kwargs)

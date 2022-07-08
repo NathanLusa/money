@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 from django.db.models import F, Max, Min, Prefetch
 from django.db.models.functions import Coalesce
 
+from .functions import recalc_pm as recalc_stock_pm
 from .facade import get_wallet_stocks_positions
 from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction
@@ -94,6 +95,18 @@ def load_stock_info(requests):
         print(stock.type, stock.symbol, info['market_cap'])
 
     return redirect(reverse_lazy('index'))
+
+
+def recalc_pm(request):
+    wallet = request.GET['wallet'] if 'wallet' in request.GET else 0
+    account = request.GET['account'] if 'account' in request.GET else 0
+    stock = request.GET['stock'] if 'stock' in request.GET else 0
+
+    recalc_stock_pm(wallet, account, stock)
+
+    response = redirect(reverse_lazy('index'))
+    response['Location'] += '?wallet=' + wallet
+    return response
 
 
 class StockClassView(CrudClassView):
