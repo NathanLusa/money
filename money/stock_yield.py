@@ -2,6 +2,7 @@ import requests
 from datetime import datetime
 
 from bs4 import BeautifulSoup
+from utils import is_valid_date
 
 
 class BaseYield():
@@ -12,25 +13,32 @@ class BaseYield():
         self.stock = stock
         self.endpoint = ''
 
-    @property
-    def get_endpoint(self):
-        return self.endpoint
-
     def __get_content(self):
         response = requests.get(self.endpoint, params={
                                 'papel': self.stock}, headers=self.__headers)
         if response.status_code == 200:
             return response.content
 
+    def get_formated_date_or_none(self, date_str):
+        if is_valid_date(date_str):
+            return datetime.strptime(date_str, '%d/%m/%Y')
+        return None
+
     def get_soup(self):
         return BeautifulSoup(self.__get_content(), 'html.parser')
 
     def get_yield_list(self):
         yield_list = []
-        tr_list = self.get_soup().find('table').find('tbody').find_all('tr')
+        tr_list = []
+
+        table = self.get_soup().find('table')
+        if table:
+            tbody = table.find('tbody')
+            if tbody:
+                tr_list = tbody.find_all('tr')
+
         for tr in tr_list:
             tds = tr.findAll('td')
-            print(f'TDs: {tds}')
             yield_type = self.get_yield_type(tds).upper()
             match yield_type:
                 case 'RENDIMENTO':
@@ -41,16 +49,20 @@ class BaseYield():
                     yield_type = 'JCP'
                 case 'JRS CAP PROPRIO':
                     yield_type = 'JCP'
+                case 'REST CAP DIN':
+                    yield_type = 'JCP'
                 # case 'AMORTIZAÇÃO':
                 #     yield_type = 'AMORTIZATION'
+                case 'JRS CAP PRÓPRIO':
+                    yield_type = 'JCP'
                 case _:
                     print(f'Stock: {self.stock}, Yield: {yield_type}')
                     yield_type = 'DIVIDEND'
                     # raise NotImplemented
 
             yield_list.append({
-                'ex_date': datetime.strptime(self.get_ex_date(tds), '%d/%m/%Y'),
-                'pay_date': datetime.strptime(self.get_pay_date(tds), '%d/%m/%Y'),
+                'ex_date': self.get_ex_date(tds),
+                'pay_date': self.get_pay_date(tds) or self.get_ex_date(tds),
                 'value': float(self.get_value(tds).replace(',', '.')),
                 'type': yield_type,
             })
@@ -63,16 +75,16 @@ class StockYield(BaseYield):
         self.endpoint = 'https://www.fundamentus.com.br/proventos.php'
 
     def get_ex_date(self, td_list):
-        return td_list[0].text
+        return self.get_formated_date_or_none(td_list[0].text.strip())
 
     def get_pay_date(self, td_list):
-        return td_list[3].text
+        return self.get_formated_date_or_none(td_list[3].text.strip())
 
     def get_value(self, td_list):
-        return td_list[1].text
+        return td_list[1].text.strip()
 
     def get_yield_type(self, td_list):
-        return td_list[2].text
+        return td_list[2].text.strip()
 
 
 class FiiYield(BaseYield):
@@ -81,16 +93,16 @@ class FiiYield(BaseYield):
         self.endpoint = 'https://www.fundamentus.com.br/fii_proventos.php'
 
     def get_ex_date(self, td_list):
-        return td_list[0].text
+        return self.get_formated_date_or_none(td_list[0].text.strip())
 
     def get_pay_date(self, td_list):
-        return td_list[2].text
+        return self.get_formated_date_or_none(td_list[2].text.strip())
 
     def get_value(self, td_list):
-        return td_list[3].text
+        return td_list[3].text.strip()
 
     def get_yield_type(self, td_list):
-        return td_list[1].text
+        return td_list[1].text.strip()
 
 
 def get_yield_list(stock, stock_type):

@@ -23,8 +23,8 @@ def dashboard(request):
     stock_type_filter = request.GET['stock_type'] if 'stock_type' in request.GET else ''
     date_filter = request.GET['date'] if 'date' in request.GET else date.today(
     ).strftime('%Y-%m-%d')
-    wallet_filter = request.GET['wallet'] if 'wallet' in request.GET else wallet_list.first(
-    ).id
+    wallet_filter = request.GET['wallet'] if 'wallet' in request.GET else (wallet_list.first(
+    ).id if wallet_list else 0)
 
     wallet_stocks = get_wallet_stocks_positions(
         wallet_filter, date_filter, stock_type_filter, only_opened_positions_filter)
@@ -111,14 +111,12 @@ def recalc_pm(request):
 
 
 def load_yields(request):
-    stocks = Stock.objects.filter(type=Stock.STOCK)[:1]
+    stocks = Stock.objects.all()
     for stock in stocks:
         yield_list = get_yield_list(stock.symbol, stock.type)
         for yield_obj in yield_list:
             dividend = stock.dividends.filter(
-                # ex_date=yield_obj['ex_date'],
                 pay_date=yield_obj['pay_date'],
-                # value=yield_obj['value'],
                 type=yield_obj['type'],
             ).first()
 
