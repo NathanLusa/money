@@ -12,6 +12,7 @@ from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
 from stock_info import get_info
+from stock_yield import get_yield_list
 
 
 def dashboard(request):
@@ -107,6 +108,31 @@ def recalc_pm(request):
     response = redirect(reverse_lazy('index'))
     response['Location'] += '?wallet=' + wallet
     return response
+
+
+def load_yields(request):
+    stocks = Stock.objects.filter(type=Stock.STOCK)[:1]
+    for stock in stocks:
+        yield_list = get_yield_list(stock.symbol, stock.type)
+        for yield_obj in yield_list:
+            dividend = stock.dividends.filter(
+                # ex_date=yield_obj['ex_date'],
+                pay_date=yield_obj['pay_date'],
+                # value=yield_obj['value'],
+                type=yield_obj['type'],
+            ).first()
+
+            if not dividend:
+                dividend = StockDividends.objects.create(
+                    stock=stock,
+                    ex_date=yield_obj['ex_date'],
+                    pay_date=yield_obj['pay_date'],
+                    value=yield_obj['value'],
+                    type=yield_obj['type'],
+                )
+                dividend.save()
+
+    return redirect(reverse_lazy('index'))
 
 
 class StockClassView(CrudClassView):
