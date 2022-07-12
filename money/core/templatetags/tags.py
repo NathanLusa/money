@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from django import template
 
 from core.enums import FormatType
@@ -18,12 +19,12 @@ register = template.Library()
 #     return format(value, arg)
 
 @register.filter('get_field')
-def get_field(instance, field_name):
+def get_field(instance, field_name, default=''):
     fields = field_name.split('.')
     if len(fields) > 1:
         instance = get_field(instance, fields[0])
         return get_field(instance, '.'.join(fields[1:]))
-    return getattr(instance, field_name) or ''
+    return getattr(instance, field_name) or default
 
 
 @register.filter('get_dict')
@@ -52,4 +53,4 @@ def format(value, arg):
 
 @register.filter('sum_field_list')
 def sum_field_list(list, field):
-    return sum([getattr(item, field) for item in list])
+    return sum([get_field(item, field, Decimal('0.00')) for item in list])

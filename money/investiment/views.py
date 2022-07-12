@@ -166,9 +166,16 @@ class StockViewView(CrudViewView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        transactions = WalletTransaction.objects.filter(stock=self.object)
+        transactions = WalletTransaction.objects.filter(
+            stock=self.object).order_by('date')
+        dividends = WalletDividend.objects.filter(
+            dividend__stock=self.object).order_by('transaction__date')
         wallets = Wallet.objects.prefetch_related(
-            Prefetch('transactions', queryset=transactions, to_attr='wallet_transactions'))
+            Prefetch('transactions', queryset=transactions,
+                     to_attr='wallet_transactions'),
+            Prefetch('dividends', queryset=dividends,
+                     to_attr='wallet_dividends'),
+        )
 
         context['wallets'] = wallets
 
@@ -181,6 +188,16 @@ class StockViewView(CrudViewView):
             {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
         ]
         context['grid_fields'] = grid_fields
+
+        grid_dividend_fields = [
+            {'field': 'dividend.ex_date', 'label': 'Ex date',
+                'format': FormatType.DATE},
+            {'field': 'transaction.date', 'label': 'Pay date',
+                'format': FormatType.DATE},
+            {'field': 'transaction.amount', 'label': 'Value',
+                'format': FormatType.CURRENCY},
+        ]
+        context['grid_dividend_fields'] = grid_dividend_fields
 
         return context
 
@@ -426,14 +443,9 @@ class WalletDividendListView(CrudListView):
         {'field': 'id', 'label': '#'},
         {'field': 'wallet', 'label': 'Wallet'},
         {'field': 'dividend.stock.symbol', 'label': 'Stock'},
-        # {'field': 'account', 'label': 'Account'},
-        # {'field': 'dividend_type', 'label': 'Type'},
-        # {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
-        # {'field': 'quantity', 'label': 'Quantity'},
         {'field': 'transaction.date', 'label': 'Date', 'format': FormatType.DATE},
         {'field': 'transaction.amount', 'label': 'Value',
             'format': FormatType.CURRENCY},
-        # {'field': 'pm', 'label': 'PM', 'format': FormatType.CURRENCY},
     ]
     class_view = WalletDividendClassView
     ordering = ['dividend__stock__symbol', 'transaction__date']
