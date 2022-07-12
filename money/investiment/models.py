@@ -1,12 +1,11 @@
 from django.db import models
-from django.db.models import Sum, Q
-from django.db.models.functions import Lower, Coalesce
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from localflavor.br.models import BRCNPJField
 
 from core.models import BaseModel
-from financial.models import Account
+from financial.models import Account, Transaction
 
 
 class Stock(BaseModel):
@@ -74,7 +73,7 @@ class StockDividends(BaseModel):
         unique_together = ('stock', 'pay_date', 'type')
 
     def __str__(self):
-        return f'{self.stock.name} {self.date}'
+        return f'{self.stock.name} {self.ex_date}'
 
 
 class StockInfo(BaseModel):
@@ -123,3 +122,14 @@ class WalletTransaction(BaseModel):
     @property
     def transaction_price(self):
         return self.price + (self.taxes / self.quantity)
+
+
+class WalletDividend(BaseModel):
+    wallet = models.ForeignKey(
+        Wallet, on_delete=models.CASCADE, related_name='dividends')
+    transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE)
+    dividend = models.ForeignKey(
+        StockDividends, on_delete=models.CASCADE, related_name='wallets_dividends')
+
+    class Meta:
+        unique_together = ('wallet', 'dividend',)

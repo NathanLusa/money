@@ -19,6 +19,10 @@ register = template.Library()
 
 @register.filter('get_field')
 def get_field(instance, field_name):
+    fields = field_name.split('.')
+    if len(fields) > 1:
+        instance = get_field(instance, fields[0])
+        return get_field(instance, '.'.join(fields[1:]))
     return getattr(instance, field_name) or ''
 
 

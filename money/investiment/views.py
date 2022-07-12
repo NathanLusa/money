@@ -4,10 +4,10 @@ from django.shortcuts import redirect, render
 from django.db.models import F, Max, Min, Prefetch
 from django.db.models.functions import Coalesce
 
-from .functions import recalc_pm as recalc_stock_pm
+from .functions import recalc_pm as recalc_stock_pm, launch_dividends_transactions
 from .facade import get_wallet_stocks_positions
 from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
-from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction
+from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction, WalletDividend
 from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
@@ -103,7 +103,8 @@ def recalc_pm(request):
     account = request.GET['account'] if 'account' in request.GET else 0
     stock = request.GET['stock'] if 'stock' in request.GET else 0
 
-    recalc_stock_pm(wallet, account, stock)
+    launch_dividends_transactions(wallet, stock)
+    # recalc_stock_pm(wallet, account, stock)
 
     response = redirect(reverse_lazy('index'))
     response['Location'] += '?wallet=' + wallet
@@ -411,3 +412,28 @@ class WalletTransactionUpdateView(CrudUpdateView):
 class WalletTransactionDeleteView(CrudDeleteView):
     model = WalletTransaction
     class_view = WalletTransactionClassView
+
+
+class WalletDividendClassView(CrudClassView):
+    model = WalletDividend
+    success_url = reverse_lazy('walletdividend-list')
+    list_class_view_name = 'WalletDividendListView'
+
+
+class WalletDividendListView(CrudListView):
+    model = WalletDividend
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'wallet', 'label': 'Wallet'},
+        {'field': 'dividend.stock.symbol', 'label': 'Stock'},
+        # {'field': 'account', 'label': 'Account'},
+        # {'field': 'dividend_type', 'label': 'Type'},
+        # {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
+        # {'field': 'quantity', 'label': 'Quantity'},
+        {'field': 'transaction.date', 'label': 'Date', 'format': FormatType.DATE},
+        {'field': 'transaction.amount', 'label': 'Value',
+            'format': FormatType.CURRENCY},
+        # {'field': 'pm', 'label': 'PM', 'format': FormatType.CURRENCY},
+    ]
+    class_view = WalletDividendClassView
+    ordering = ['dividend__stock__symbol', 'transaction__date']

@@ -1,4 +1,9 @@
-from .models import WalletTransaction
+from datetime import datetime
+from django.db.models import F, Q, Max, Min, Sum
+from django.db.models.functions import Coalesce
+
+from financial.models import Transaction
+from .models import StockDividends, WalletTransaction, WalletDividend
 
 
 def recalc_pm(wallet, account, stock):
@@ -27,3 +32,56 @@ def recalc_pm(wallet, account, stock):
 
         transaction.pm = last_pm
         WalletTransaction.save(transaction)
+
+
+def launch_dividends_transactions(wallet, stock):
+    quantity_sell = Coalesce(Sum('quantity', filter=Q(
+        transaction_type=WalletTransaction.SELL)), 0)
+    quantity_buy = Coalesce(Sum('quantity', filter=Q(
+        transaction_type=WalletTransaction.BUY)), 0)
+
+    transaction_by_date = WalletTransaction.objects.filter(
+        wallet_id=wallet,
+        stock_id=stock,
+        # transaction_type=WalletTransaction.BUY,
+    ).values(
+        'account',
+        'date',
+    ).annotate(
+        quantity=(quantity_buy - quantity_sell),
+    ).order_by(
+        'date'
+    )
+
+    min_date_wallet_transaction = transaction_by_date.aggregate(
+        min_date=Min('date'))['min_date']
+
+    dividends = StockDividends.objects.filter(
+        # wallets_dividends__id=wallet,
+        stock_id=stock,
+        ex_date__gte=min_date_wallet_transaction,
+    )
+
+    for dividend in dividends:
+        if dividend.wallets_dividends.filter(wallet_id=wallet).count() == 0:
+            wallet_transaction = transaction_by_date.filter(
+                date__lte=dividend.ex_date).order_by('date').first() or None
+            # print(wallet_transaction)
+            # print('quantity' in wallet_transaction)
+            # print(wallet_transaction['quantity'])
+            if wallet_transaction and wallet_transaction['quantity'] > 0:
+                transaction = Transaction.objects.create(
+                    account_id=wallet_transaction['account'],
+                    amount=(wallet_transaction['quantity'] * dividend.value),
+                    description=f'{dividend.type} of ex-date {datetime.strftime(dividend.ex_date, "%Y/%m/%d")}',
+                    date=dividend.pay_date,
+                    chart_of_account_detail=None,
+                )
+                transaction.save()
+
+                wallet_dividend = WalletDividend.objects.create(
+                    wallet_id=wallet,
+                    transaction=transaction,
+                    dividend=dividend,
+                )
+                wallet_dividend.save()
