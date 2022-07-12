@@ -1,5 +1,5 @@
 from datetime import datetime
-from django.db.models import F, Q, Max, Min, Sum
+from django.db.models import Q, Min, Sum, OuterRef, Subquery, Value
 from django.db.models.functions import Coalesce
 
 from financial.models import Transaction
@@ -40,15 +40,28 @@ def launch_dividends_transactions(wallet, stock):
     quantity_buy = Coalesce(Sum('quantity', filter=Q(
         transaction_type=WalletTransaction.BUY)), 0)
 
+    all_transactions_lte = WalletTransaction.objects.filter(
+        wallet=OuterRef('wallet__pk'),
+        stock=OuterRef('stock__pk'),
+        date__lte=OuterRef('date'),
+    ).annotate(
+        dummy_group_by=Value(1)
+    ).values(
+        'dummy_group_by'
+    ).annotate(
+        quantity=(quantity_buy - quantity_sell),
+    ).values(
+        'quantity',
+    )
+
     transaction_by_date = WalletTransaction.objects.filter(
         wallet_id=wallet,
         stock_id=stock,
-        # transaction_type=WalletTransaction.BUY,
     ).values(
         'account',
         'date',
     ).annotate(
-        quantity=(quantity_buy - quantity_sell),
+        quantity=Subquery(all_transactions_lte.values('quantity')),
     ).order_by(
         'date'
     )
@@ -57,7 +70,6 @@ def launch_dividends_transactions(wallet, stock):
         min_date=Min('date'))['min_date']
 
     dividends = StockDividends.objects.filter(
-        # wallets_dividends__id=wallet,
         stock_id=stock,
         ex_date__gte=min_date_wallet_transaction,
     )
@@ -65,10 +77,7 @@ def launch_dividends_transactions(wallet, stock):
     for dividend in dividends:
         if dividend.wallets_dividends.filter(wallet_id=wallet).count() == 0:
             wallet_transaction = transaction_by_date.filter(
-                date__lte=dividend.ex_date).order_by('date').first() or None
-            # print(wallet_transaction)
-            # print('quantity' in wallet_transaction)
-            # print(wallet_transaction['quantity'])
+                date__lte=dividend.ex_date).order_by('-date').first() or None
             if wallet_transaction and wallet_transaction['quantity'] > 0:
                 transaction = Transaction.objects.create(
                     account_id=wallet_transaction['account'],
