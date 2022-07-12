@@ -70,7 +70,7 @@ class StockDividends(BaseModel):
                             default=DIVIDEND, blank=False, null=False)
 
     class Meta:
-        unique_together = ('stock', 'pay_date', 'type')
+        unique_together = ('stock', 'ex_date', 'pay_date', 'value', 'type')
 
     def __str__(self):
         return f'{self.stock.name} {self.ex_date}'

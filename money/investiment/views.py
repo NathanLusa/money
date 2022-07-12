@@ -118,6 +118,8 @@ def load_yields(request):
         for yield_obj in yield_list:
             dividend = stock.dividends.filter(
                 pay_date=yield_obj['pay_date'],
+                ex_date=yield_obj['ex_date'],
+                value=yield_obj['value'],
                 type=yield_obj['type'],
             ).first()
 

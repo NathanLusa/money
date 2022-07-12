@@ -1,7 +1,7 @@
-from django.db.models import Sum, Q, OuterRef, Subquery, FloatField, F
+from django.db.models import Sum, Q, OuterRef, Subquery, FloatField, F, Value
 from django.db.models.functions import Coalesce
 
-from .models import Stock, StockPrice, Wallet, WalletTransaction
+from .models import Stock, StockPrice, Wallet, WalletDividend, WalletTransaction
 
 
 def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, only_opened_positions_filter):
@@ -13,6 +13,21 @@ def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, o
         stock=OuterRef('transactions__stock__pk'),
         account=OuterRef('transactions__account__pk'),
         date__lte=date_filter).order_by('-date').order_by('-pk')
+
+    sub_yields = WalletDividend.objects.filter(
+        wallet=OuterRef('transactions__wallet__pk'),
+        dividend__stock=OuterRef('transactions__stock__pk'),
+        dividend__pay_date__lte=date_filter,
+    ).annotate(
+        dummy_group_by=Value(1)
+    ).values(
+        'dummy_group_by'
+    ).annotate(
+        total_yield=Sum('transaction__amount', output_field=FloatField()),
+    ).values(
+        'total_yield',
+    )
+
     quantity_sell = Coalesce(Sum('transactions__quantity', filter=Q(
         transactions__transaction_type=WalletTransaction.SELL)), 0)
     quantity_buy = Coalesce(Sum('transactions__quantity', filter=Q(
@@ -45,6 +60,8 @@ def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, o
     ).annotate(
         cust=F('quantity') * F('pm'),
         total_value=F('last_price') * F('quantity')
+    ).annotate(
+        total_yield=Subquery(sub_yields.values('total_yield')),
     ).order_by('symbol')
 
     if only_opened_positions_filter:
