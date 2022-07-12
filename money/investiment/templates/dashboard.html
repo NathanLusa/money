@@ -70,7 +70,9 @@
 
 <h4>
     {% if wallet_stocks|length > 0 %}
-    {{ wallet_stocks|sum_field_list:"cust"|format:"currency" }}
+    {{ wallet_stocks|sum_field_list:"cust"|format:"currency" }} 
+    -
+    {{ wallet_stocks|sum_field_list:"total_yield"|format:"currency" }}
     {% endif %}
 </h4>
 

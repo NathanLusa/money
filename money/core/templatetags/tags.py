@@ -53,4 +53,4 @@ def format(value, arg):
 
 @register.filter('sum_field_list')
 def sum_field_list(list, field):
-    return sum([get_field(item, field, Decimal('0.00')) for item in list])
+    return sum([Decimal(get_field(item, field, '0.00')) for item in list])
