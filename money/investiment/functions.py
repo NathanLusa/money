@@ -82,7 +82,7 @@ def launch_dividends_transactions(wallet, stock):
                 transaction = Transaction.objects.create(
                     account_id=wallet_transaction['account'],
                     amount=(wallet_transaction['quantity'] * dividend.value),
-                    description=f'{dividend.type} of ex-date {datetime.strftime(dividend.ex_date, "%Y/%m/%d")}',
+                    description=f'{dividend.stock.symbol} - {dividend.type} - Ex-date: {datetime.strftime(dividend.ex_date, "%Y/%m/%d")}',
                     date=dividend.pay_date,
                     chart_of_account_detail=None,
                 )
