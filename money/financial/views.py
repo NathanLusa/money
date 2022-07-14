@@ -1,6 +1,6 @@
 from django.urls import reverse_lazy
 
-from .forms import AccountForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
+from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
 from core.enums import FormatType
 from core.views import CrudListView, CrudViewView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
@@ -31,15 +31,41 @@ class AccountListView(CrudListView):
 
 class AccountViewView(CrudViewView):
     model = Account
-    form_class = AccountForm
+    form_class = AccountViewForm
     class_view = AccountClassView
     context_object_name = 'account'
     template_name = 'account/view.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['transactions'] = Transaction.objects.filter(
-            account=context['object'])
+        all_transactions = Transaction.objects.filter(
+            account=context['object']).order_by('date')
+        context['transactions'] = all_transactions.filter(
+            walletdividend__isnull=True)
+        context['dividends'] = all_transactions.filter(
+            walletdividend__isnull=False)
+
+        context['grid_fields_transaction'] = [
+            {'field': 'id', 'label': '#'},
+            {'field': 'description', 'label': 'Description'},
+            {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+            {'field': 'amount', 'label': 'Amount', 'format': FormatType.CURRENCY},
+            {'field': 'status', 'label': 'Status'},
+            {'field': 'type', 'label': 'Type'},
+        ]
+
+        context['grid_fields_dividend'] = [
+            {'field': 'id', 'label': '#'},
+            {'field': 'walletdividend.dividend.stock.symbol', 'label': 'Stock'},
+            {'field': 'walletdividend.dividend.ex_date',
+                'label': 'Ex date', 'format': FormatType.DATE},
+            # {'field': 'description', 'label': 'Description'},
+            {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+            {'field': 'amount', 'label': 'Amount', 'format': FormatType.CURRENCY},
+            {'field': 'status', 'label': 'Status'},
+            {'field': 'type', 'label': 'Type'},
+        ]
+
         return context
 
 

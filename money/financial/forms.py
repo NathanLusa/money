@@ -1,4 +1,4 @@
-from core.forms import BaseModelForm
+from core.forms import BaseModelForm, BaseViewForm
 from core.fields import DateField
 
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
@@ -8,6 +8,10 @@ class AccountForm(BaseModelForm):
     class Meta:
         model = Account
         fields = ['name', 'type', 'status']
+
+
+class AccountViewForm(BaseViewForm, AccountForm):
+    form_class = AccountForm
 
 
 class ChartOfAccountForm(BaseModelForm):
