@@ -1,4 +1,6 @@
 from django.urls import reverse_lazy
+from django.db.models import Sum, Q, FloatField
+from django.db.models.functions import Coalesce
 
 from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
@@ -38,8 +40,19 @@ class AccountViewView(CrudViewView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        total_debit = Coalesce(
+            Sum('amount', filter=Q(type=Transaction.DEBIT), output_field=FloatField()), 0.00)
+        total_credit = Coalesce(
+            Sum('amount', filter=Q(type=Transaction.CREDIT), output_field=FloatField()), 0.00)
+
         all_transactions = Transaction.objects.filter(
-            account=context['object']).order_by('date')
+            account=context['object']
+        ).annotate(
+            debit=total_debit,
+            credit=total_credit,
+        ).order_by('date')
+
         context['transactions'] = all_transactions.filter(
             walletdividend__isnull=True)
         context['dividends'] = all_transactions.filter(
@@ -50,6 +63,8 @@ class AccountViewView(CrudViewView):
             {'field': 'description', 'label': 'Description'},
             {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
             {'field': 'amount', 'label': 'Amount', 'format': FormatType.CURRENCY},
+            {'field': 'credit', 'label': 'Credit', 'format': FormatType.CURRENCY},
+            {'field': 'debit', 'label': 'Debit', 'format': FormatType.CURRENCY},
             {'field': 'status', 'label': 'Status'},
             {'field': 'type', 'label': 'Type'},
         ]
