@@ -115,12 +115,15 @@
                 <td><span class="{{gain_loss}}">{{ stock.total_value|format:'currency' }}</span></td>
                 <td><span class="{{gain_loss}}">{{ stock.total_yield|format:'currency' }}</span></td>
                 <td>
-                    <a href="{% url 'recalc_pm' %}?wallet={{filters.wallet}}&account=0&stock={{stock.stock_id}}" class="btn btn-info btn-sm">
-                        <i class="fas fa-gears"></i>
-                    </a>
-                    <a href="{% url 'launch_dividends' %}?wallet={{filters.wallet}}&stock={{stock.stock_id}}" class="btn btn-info btn-sm">
-                        <i class="fas fa-money-bill"></i>
-                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-info btn-sm dropdown-toggle" type="button" id="dropdownActionButton" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-gears"></i>
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="dropdownActionButton">
+                            <a href="{% url 'recalc_pm' %}?wallet={{filters.wallet}}&account=0&stock={{stock.stock_id}}" class="dropdown-item">Recalc PM</a>
+                            <a href="{% url 'launch_dividends' %}?wallet={{filters.wallet}}&stock={{stock.stock_id}}" class="dropdown-item">Launch dividends</a>
+                        </div>
+                      </div>                    
                 </td>
             </tr>
             {% endfor %}
