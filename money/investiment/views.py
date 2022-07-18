@@ -6,8 +6,8 @@ from django.db.models.functions import Coalesce
 
 from .functions import recalc_pm as recalc_stock_pm, launch_dividends_transactions
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, WalletForm, WalletTransactionForm
-from .models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction, WalletDividend
+from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletTransactionForm
+from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletTransaction, WalletDividend
 from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
@@ -191,6 +191,10 @@ class StockViewView(CrudViewView):
 
         context['wallets'] = wallets
 
+        documents = StockDocument.objects.filter(
+            stock=self.object).order_by('-date')
+        context['documents'] = documents
+
         grid_fields = [
             {'field': 'account', 'label': 'Account'},
             {'field': 'transaction_type', 'label': 'Type'},
@@ -210,6 +214,13 @@ class StockViewView(CrudViewView):
                 'format': FormatType.CURRENCY},
         ]
         context['grid_dividend_fields'] = grid_dividend_fields
+
+        grid_document_fields = [
+            {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+            {'field': 'description', 'label': 'Description'},
+            {'field': 'url', 'label': 'URL', 'format': FormatType.LINK},
+        ]
+        context['grid_document_fields'] = grid_document_fields
 
         return context
 
@@ -357,6 +368,49 @@ class StockInfoUpdateView(CrudUpdateView):
 class StockInfoDeleteView(CrudDeleteView):
     model = StockInfo
     class_view = StockInfoClassView
+
+
+class StockDocumentClassView(CrudClassView):
+    model = StockDocument
+    form_class = StockDocumentForm
+    success_url = reverse_lazy('stockdocument-list')
+
+    list_class_view_name = 'StockDocumentListView'
+    create_class_view_name = 'StockDocumentCreateView'
+    update_class_view_name = 'StockDocumentUpdateView'
+    delete_class_view_name = 'StockDocumentDeleteView'
+
+
+class StockDocumentListView(CrudListView):
+    model = StockDocument
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'stock', 'label': 'Stock'},
+        {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+        {'field': 'description', 'label': 'Description'},
+        {'field': 'url', 'label': 'URL', 'format': FormatType.LINK},
+    ]
+    class_view = StockDocumentClassView
+
+    def get_ordering(self):
+        return ['stock']
+
+
+class StockDocumentCreateView(CrudCreateView):
+    model = StockDocument
+    form_class = StockDocumentForm
+    class_view = StockDocumentClassView
+
+
+class StockDocumentUpdateView(CrudUpdateView):
+    model = StockDocument
+    form_class = StockDocumentForm
+    class_view = StockDocumentClassView
+
+
+class StockDocumentDeleteView(CrudDeleteView):
+    model = StockDocument
+    class_view = StockDocumentClassView
 
 
 class WalletClassView(CrudClassView):

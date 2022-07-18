@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from investiment.models import Stock, StockPrice, StockDividends, StockInfo, Wallet, WalletTransaction
+from investiment.models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletTransaction
 
 
 class StockSerializer(serializers.ModelSerializer):
@@ -25,6 +25,12 @@ class StockInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = StockInfo
         fields = ['market_cap', ]
+
+
+class StockDocumentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StockDocument
+        fields = ['date', 'description', 'url']
 
 
 class WalletSerializer(serializers.ModelSerializer):

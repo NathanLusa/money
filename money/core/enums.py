@@ -11,3 +11,4 @@ class FormatType(enum.Enum):
     DECIMAL = 'decimal'
     TIME = 'time'
     INTEGER = 'integer'
+    LINK = 'link'

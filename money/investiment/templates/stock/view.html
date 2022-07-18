@@ -15,6 +15,13 @@
     <b>Last price:</b>{{ stock.last_price|format:"currency" }}<br>
     <b>Market cap:</b>{{ stock.info.market_cap|format:"currency" }}<br>
 </p>
+
+{% if documents %}
+<br>
+<h5>Documents</h5>
+{% include "includes/table.html" with object_list=documents grid_fields=grid_document_fields %}
+{% endif %}
+
 <br>
 {% for wallet in wallets %}
     {% if wallet.wallet_transactions %}

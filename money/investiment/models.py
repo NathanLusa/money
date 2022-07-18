@@ -87,6 +87,17 @@ class StockInfo(BaseModel):
         return f'{self.stock.name}'
 
 
+class StockDocument(BaseModel):
+    stock = models.ForeignKey(
+        Stock, on_delete=models.CASCADE, related_name='documents')
+    date = models.DateField()
+    description = models.CharField(max_length=100, blank=True, null=True)
+    url = models.URLField()
+
+    def __str__(self):
+        return f'{self.date} - {self.description}'
+
+
 class Wallet(BaseModel):
     name = models.CharField(max_length=100)
 
