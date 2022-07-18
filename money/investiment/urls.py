@@ -2,7 +2,7 @@ from django.urls import path
 from core.urls import get_urlpatterns
 
 from .views import StockClassView, StockPriceClassView, StockDividendsClassView, StockInfoClassView, \
-    WalletClassView, WalletTransactionClassView, WalletDividendClassView, load_stock_prices, load_stock_info, recalc_pm, load_yields
+    WalletClassView, WalletTransactionClassView, WalletDividendClassView, load_stock_prices, load_stock_info, recalc_pm, load_yields, launch_dividends
 
 urlpatterns = get_urlpatterns([
     StockClassView,
@@ -19,4 +19,5 @@ urlpatterns += [
     path('update_info', load_stock_info, name='update_info'),
     path('recalc_pm', recalc_pm, name='recalc_pm'),
     path('update_yield', load_yields, name='update_yield'),
+    path('launch_dividends', launch_dividends, name='launch_dividends'),
 ]

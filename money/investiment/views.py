@@ -103,8 +103,7 @@ def recalc_pm(request):
     account = request.GET['account'] if 'account' in request.GET else 0
     stock = request.GET['stock'] if 'stock' in request.GET else 0
 
-    launch_dividends_transactions(wallet, stock)
-    # recalc_stock_pm(wallet, account, stock)
+    recalc_stock_pm(wallet, account, stock)
 
     response = redirect(reverse_lazy('index'))
     response['Location'] += '?wallet=' + wallet
@@ -134,6 +133,17 @@ def load_yields(request):
                 dividend.save()
 
     return redirect(reverse_lazy('index'))
+
+
+def launch_dividends(request):
+    wallet = request.GET['wallet'] if 'wallet' in request.GET else 0
+    stock = request.GET['stock'] if 'stock' in request.GET else 0
+
+    launch_dividends_transactions(wallet, stock)
+
+    response = redirect(reverse_lazy('index'))
+    response['Location'] += '?wallet=' + wallet
+    return response
 
 
 class StockClassView(CrudClassView):
