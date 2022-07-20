@@ -59,6 +59,7 @@ class StockDividends(BaseModel):
     ex_date = models.DateField()
     pay_date = models.DateField()
     value = models.DecimalField(max_digits=12, decimal_places=8)
+    effective_value = models.DecimalField(max_digits=12, decimal_places=8)
 
     DIVIDEND, JCP, YIELD = 'DIVIDEND', 'JCP', 'YIELD'
     DIVIDEND_TYPE = (

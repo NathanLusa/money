@@ -29,7 +29,8 @@ class StockPriceForm(BaseModelForm):
 class StockDividendsForm(BaseModelForm):
     class Meta:
         model = StockDividends
-        fields = ['stock', 'ex_date', 'pay_date', 'value', 'type']
+        fields = ['stock', 'ex_date', 'pay_date',
+                  'value', 'effective_value', 'type']
 
 
 class StockInfoForm(BaseModelForm):

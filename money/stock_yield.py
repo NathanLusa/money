@@ -40,6 +40,7 @@ class BaseYield():
         for tr in tr_list:
             tds = tr.findAll('td')
             yield_type = self.get_yield_type(tds).upper()
+            ir_factor = 1
             match yield_type:
                 case 'RENDIMENTO':
                     yield_type = 'YIELD'
@@ -47,14 +48,18 @@ class BaseYield():
                     yield_type = 'DIVIDEND'
                 case 'JUROS':
                     yield_type = 'JCP'
+                    ir_factor = 0.85
                 case 'JRS CAP PROPRIO':
                     yield_type = 'JCP'
+                    ir_factor = 0.85
                 case 'REST CAP DIN':
                     yield_type = 'JCP'
+                    ir_factor = 0.85
                 # case 'AMORTIZAÇÃO':
                 #     yield_type = 'AMORTIZATION'
                 case 'JRS CAP PRÓPRIO':
                     yield_type = 'JCP'
+                    ir_factor = 0.85
                 case _:
                     print(f'Stock: {self.stock}, Yield: {yield_type}')
                     yield_type = 'DIVIDEND'
@@ -64,6 +69,7 @@ class BaseYield():
                 'ex_date': self.get_ex_date(tds),
                 'pay_date': self.get_pay_date(tds) or self.get_ex_date(tds),
                 'value': float(self.get_value(tds).replace(',', '.')),
+                'effective_value': float(self.get_value(tds).replace(',', '.')) * ir_factor,
                 'type': yield_type,
             })
         return yield_list

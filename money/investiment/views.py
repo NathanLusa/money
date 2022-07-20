@@ -129,6 +129,7 @@ def load_yields(request):
                     ex_date=yield_obj['ex_date'],
                     pay_date=yield_obj['pay_date'],
                     value=yield_obj['value'],
+                    effective_value=yield_obj['effective_value'],
                     type=yield_obj['type'],
                 )
                 dividend.save()
@@ -329,6 +330,8 @@ class StockDividendsListView(CrudListView):
         {'field': 'ex_date', 'label': 'Ex. Date', 'format': FormatType.DATE},
         {'field': 'pay_date', 'label': 'Pay Date', 'format': FormatType.DATE},
         {'field': 'value', 'label': 'Value', 'format': FormatType.CURRENCY},
+        {'field': 'effective_value', 'label': 'Effective value',
+            'format': FormatType.CURRENCY},
         {'field': 'type', 'label': 'Type'},
     ]
     class_view = StockDividendsClassView

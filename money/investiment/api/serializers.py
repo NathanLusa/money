@@ -18,7 +18,7 @@ class StockPriceSerializer(serializers.ModelSerializer):
 class StockDividendsSerializer(serializers.ModelSerializer):
     class Meta:
         model = StockDividends
-        fields = ['ex_date', 'pay_date', 'value', 'type', ]
+        fields = ['ex_date', 'pay_date', 'value', 'effective_value', 'type', ]
 
 
 class StockInfoSerializer(serializers.ModelSerializer):
