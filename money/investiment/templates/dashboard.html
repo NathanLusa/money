@@ -122,6 +122,7 @@
                         <div class="dropdown-menu" aria-labelledby="dropdownActionButton">
                             <a href="{% url 'recalc_pm' %}?wallet={{filters.wallet}}&account=0&stock={{stock.stock_id}}" class="dropdown-item">Recalc PM</a>
                             <a href="{% url 'launch_dividends' %}?wallet={{filters.wallet}}&stock={{stock.stock_id}}" class="dropdown-item">Launch dividends</a>
+                            <a href="{% url 'load_documents' %}?wallet={{filters.wallet}}&stock={{stock.stock_id}}" class="dropdown-item">Load documents</a>
                         </div>
                       </div>                    
                 </td>

@@ -13,6 +13,7 @@ from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteV
 from stock_price import get_stock_price
 from stock_info import get_info
 from stock_yield import get_yield_list
+from stock_document import get_document_list
 
 
 def dashboard(request):
@@ -131,6 +132,31 @@ def load_yields(request):
                     type=yield_obj['type'],
                 )
                 dividend.save()
+
+    return redirect(reverse_lazy('index'))
+
+
+def load_documents(request):
+    stock_id = request.GET['stock'] if 'stock' in request.GET else 0
+
+    stock = Stock.objects.get(id=stock_id)
+    if stock:
+        document_list = get_document_list(stock.symbol, stock.type)
+        for document_obj in document_list:
+            document = stock.documents.filter(
+                date=document_obj['date'],
+                description=document_obj['description'],
+                url=document_obj['url'],
+            ).first()
+
+            if not document:
+                document = StockDocument.objects.create(
+                    stock=stock,
+                    date=document_obj['date'],
+                    description=document_obj['description'],
+                    url=document_obj['url'],
+                )
+                document.save()
 
     return redirect(reverse_lazy('index'))
 
@@ -385,7 +411,7 @@ class StockDocumentListView(CrudListView):
     model = StockDocument
     grid_fields = [
         {'field': 'id', 'label': '#'},
-        {'field': 'stock', 'label': 'Stock'},
+        {'field': 'stock.symbol', 'label': 'Stock'},
         {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
         {'field': 'description', 'label': 'Description'},
         {'field': 'url', 'label': 'URL', 'format': FormatType.LINK},
@@ -393,7 +419,7 @@ class StockDocumentListView(CrudListView):
     class_view = StockDocumentClassView
 
     def get_ordering(self):
-        return ['stock']
+        return ['-date']
 
 
 class StockDocumentCreateView(CrudCreateView):

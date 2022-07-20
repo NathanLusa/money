@@ -51,6 +51,11 @@ def format(value, arg):
     return value
 
 
+@register.filter('is_format_link')
+def is_format_link(arg):
+    return (arg == FormatType.LINK) or (arg == FormatType.LINK.value)
+
+
 @register.filter('sum_field_list')
 def sum_field_list(list, field):
     return sum([Decimal(get_field(item, field, '0.00')) for item in list])

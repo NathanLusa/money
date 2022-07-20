@@ -6,10 +6,10 @@
         <thead>
             <tr>
                 {% for field in grid_fields %}
-                <th scope="col">{{ field.label }}</th>
+                    <th scope="col">{{ field.label }}</th>
                 {% endfor %}
                 {% if class_view %}
-                <th scope="col">Actions</th>
+                    <th scope="col">Actions</th>
                 {% endif %}
             </tr>
         </thead>
@@ -17,17 +17,23 @@
             {% for object in object_list %}
             <tr>
                 {% for field in grid_fields %}
-                {% with value=object|get_field:field.field %}
-                {% if field.format %}
-                <td>{{ value|format:field.format }}</td>
-                {% else %}
-                <td>{{ value }}</td>
-                {% endif %}
-                {% endwith %}
+                    {% with value=object|get_field:field.field %}
+                        {% if field.format %}
+                            {% if field.format|is_format_link %}
+                                <td>
+                                    <a href="{{ value }}">{{ value }}</a>
+                                </td>
+                            {% else %}
+                                <td>{{ value|format:field.format }}</td>
+                            {% endif %}
+                        {% else %}
+                           <td>{{ value }}</td>
+                        {% endif %}
+                    {% endwith %}
                 {% endfor %}
 
                 {% if class_view %}
-                {% include "includes/table_actions.html" with class_view=class_view %}
+                    {% include "includes/table_actions.html" with class_view=class_view %}
                 {% endif %}
 
             </tr>
