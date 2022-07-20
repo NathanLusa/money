@@ -9,24 +9,34 @@
 
 {{ form|crispy }}
 
+<h4>Total:</h4>
+{% if transactions %}
+    <h5>Transactions: {{ transactions|sum_field_list:"credit"|format:"currency" }} - {{ transactions|sum_field_list:"debit"|format:"currency" }}</h5>
+{% endif %}
+{% if dividends %}
+    <h5>Dividends - {{ dividends|sum_field_list:"amount"|format:"currency" }} </h5>
+{% endif %}
+{% if wallet_transactions %}
+    <h5>Wallet transactions: {{ wallet_transactions|sum_field_list:"sell"|format:"currency" }} - {{ wallet_transactions|sum_field_list:"buy"|format:"currency" }}</h5>
+{% endif %}
+
 
 {% if transactions %}
-<br>
-<h4>
-    Transactions
-    {{ transactions|sum_field_list:"credit"|format:"currency" }} -
-    {{ transactions|sum_field_list:"debit"|format:"currency" }} 
-</h4>
-{% include "includes/table.html" with object_list=transactions grid_fields=grid_fields_transaction %}
+    <br>
+    <h4>Transactions</h4>
+    {% include "includes/table.html" with object_list=transactions grid_fields=grid_fields_transaction %}
 {% endif %}
 
 {% if dividends %}
-<br>
-<h4>
-    Dividends - 
-    {{ dividends|sum_field_list:"amount"|format:"currency" }} 
-</h4>
-{% include "includes/table.html" with object_list=dividends grid_fields=grid_fields_dividend %}
+    <br>
+    <h4>Dividends</h4>
+    {% include "includes/table.html" with object_list=dividends grid_fields=grid_fields_dividend %}
+{% endif %}
+
+{% if wallet_transactions %}
+    <br>
+    <h4>Wallet transactions</h4>
+    {% include "includes/table.html" with object_list=wallet_transactions grid_fields=grid_fields_wallet_transactions %}
 {% endif %}
 
 {% endblock %}

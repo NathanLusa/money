@@ -1,11 +1,13 @@
 from django.urls import reverse_lazy
 from django.db.models import Sum, Q, FloatField
 from django.db.models.functions import Coalesce
+from datetime import date
 
 from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
 from core.enums import FormatType
 from core.views import CrudListView, CrudViewView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
+from investiment.models import WalletTransaction
 
 
 class AccountClassView(CrudClassView):
@@ -56,7 +58,8 @@ class AccountViewView(CrudViewView):
         context['transactions'] = all_transactions.filter(
             walletdividend__isnull=True)
         context['dividends'] = all_transactions.filter(
-            walletdividend__isnull=False)
+            walletdividend__isnull=False,
+            date__lt=date.today())
 
         context['grid_fields_transaction'] = [
             {'field': 'id', 'label': '#'},
@@ -79,6 +82,41 @@ class AccountViewView(CrudViewView):
             {'field': 'amount', 'label': 'Amount', 'format': FormatType.CURRENCY},
             {'field': 'status', 'label': 'Status'},
             {'field': 'type', 'label': 'Type'},
+        ]
+
+        # self.price + (self.taxes / self.quantity)
+        total_buy = Coalesce(
+            (Sum('price', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField()) *
+             Sum('quantity', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField())) +
+            Sum('taxes', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField()), 0.00)
+        total_sell = Coalesce(
+            (Sum('price', filter=Q(transaction_type=WalletTransaction.SELL), output_field=FloatField()) *
+             Sum('quantity', filter=Q(transaction_type=WalletTransaction.SELL), output_field=FloatField())) +
+            Sum('taxes', filter=Q(transaction_type=WalletTransaction.SELL), output_field=FloatField()), 0.00)
+
+        wallet_transactions = WalletTransaction.objects.filter(
+            account=context['object']
+        ).annotate(
+            buy=total_buy,
+            sell=total_sell,
+        ).order_by('stock__symbol', 'date')
+
+        context['wallet_transactions'] = wallet_transactions
+        context['grid_fields_wallet_transactions'] = [
+            {'field': 'id', 'label': '#'},
+            {'field': 'wallet', 'label': 'Wallet'},
+            {'field': 'stock', 'label': 'Stock'},
+            # {'field': 'account', 'label': 'Account'},
+            {'field': 'transaction_type', 'label': 'Type'},
+            {'field': 'price', 'label': 'Price'},
+            # {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
+            {'field': 'quantity', 'label': 'Quantity'},
+            {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
+            {'field': 'taxes', 'label': 'Taxes'},
+            # {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
+            # {'field': 'pm', 'label': 'PM', 'format': FormatType.CURRENCY},
+            {'field': 'sell', 'label': 'Credit', 'format': FormatType.CURRENCY},
+            {'field': 'buy', 'label': 'Debit', 'format': FormatType.CURRENCY},
         ]
 
         return context
