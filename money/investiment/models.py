@@ -117,8 +117,6 @@ class WalletStock(BaseModel):
 
 
 class WalletTransaction(BaseModel):
-    # wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name='transactions')
-    # stock = models.ForeignKey(Stock, on_delete=models.CASCADE, related_name='wallet_transactions')
     wallet_stock = models.ForeignKey(
         WalletStock, on_delete=models.CASCADE, related_name='transactions')
     account = models.ForeignKey(
@@ -147,11 +145,12 @@ class WalletTransaction(BaseModel):
 
 
 class WalletDividend(BaseModel):
-    wallet = models.ForeignKey(
-        Wallet, on_delete=models.CASCADE, related_name='dividends')
+    wallet_stock = models.ForeignKey(
+        WalletStock, on_delete=models.CASCADE, related_name='dividends')
+    # wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name='dividends')
     transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE)
     dividend = models.ForeignKey(
         StockDividends, on_delete=models.CASCADE, related_name='wallets_dividends')
 
     class Meta:
-        unique_together = ('wallet', 'dividend',)
+        unique_together = ('wallet_stock', 'dividend',)

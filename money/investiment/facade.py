@@ -15,7 +15,8 @@ def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, o
         date__lte=date_filter).order_by('-date').order_by('-pk')
 
     sub_yields = WalletDividend.objects.filter(
-        wallet=OuterRef('stocks__wallet__pk'),
+        wallet_stock__wallet=OuterRef('stocks__wallet__pk'),
+        wallet_stock__stock=OuterRef('stocks__stock__pk'),
         dividend__stock=OuterRef('stocks__stock__pk'),
         dividend__pay_date__lte=date_filter,
     ).annotate(

@@ -23,25 +23,16 @@
 {% endif %}
 
 <br>
-{% for wallet_stock in wallet_stocks %}
-    {% if wallet_stock.wallet_transactions %}
-        <br>
-        <h5>{{ wallet_stock.wallet }} - Transactions</h5>
-        {% include "includes/table.html" with object_list=wallet_stock.wallet_transactions grid_fields=grid_fields %}
-    {% endif %}
-{% endfor %}
-
-<br>
 {% for wallet in wallets %}
-    {% if wallet.wallet_stocks.wallet_transactions %}
+    {% if wallet.wallet_transactions %}
         <br>
-        <h5>{{ wallet }} - Transactions </h5>
-        {% include "includes/table.html" with object_list=wallet.wallet_stocks.wallet_transactions grid_fields=grid_fields %}
+        <h5>{{ wallet.wallet }} - Transactions</h5>
+        {% include "includes/table.html" with object_list=wallet.wallet_transactions grid_fields=grid_fields %}
     {% endif %}
 
     {% if wallet.wallet_dividends %}
         <br>
-        <h5>{{ wallet }} - {{ wallet.wallet_dividends|sum_field_list:"transaction.amount"|format:"currency" }} - Dividends </h5>
+        <h5>{{ wallet.wallet }} - Dividends - {{ wallet.wallet_dividends|sum_field_list:"transaction.amount"|format:"currency" }}</h5>
         {% include "includes/table.html" with object_list=wallet.wallet_dividends grid_fields=grid_dividend_fields %}
     {% endif %}
 {% endfor %}

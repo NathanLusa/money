@@ -1,9 +1,10 @@
+from django.core.exceptions import ObjectDoesNotExist
 from datetime import datetime
 from django.db.models import Q, Min, Sum, OuterRef, Subquery, Value
 from django.db.models.functions import Coalesce
 
 from financial.models import Transaction
-from .models import StockDividends, WalletTransaction, WalletDividend
+from .models import StockDividends, WalletStock, WalletTransaction, WalletDividend
 
 
 def recalc_pm(wallet, account, stock):
@@ -74,8 +75,12 @@ def launch_dividends_transactions(wallet, stock):
         ex_date__gte=min_date_wallet_transaction,
     )
 
+    wallet_stock = WalletStock.objects.get(wallet_id=wallet, stock_id=stock)
+    if not wallet_stock:
+        raise ObjectDoesNotExist
+
     for dividend in dividends:
-        if dividend.wallets_dividends.filter(wallet_id=wallet).count() == 0:
+        if dividend.wallets_dividends.filter(wallet_stock__wallet_id=wallet).count() == 0:
             wallet_transaction = transaction_by_date.filter(
                 date__lte=dividend.ex_date).order_by('-date').first() or None
             if wallet_transaction and wallet_transaction['quantity'] > 0:
@@ -90,7 +95,7 @@ def launch_dividends_transactions(wallet, stock):
                 transaction.save()
 
                 wallet_dividend = WalletDividend.objects.create(
-                    wallet_id=wallet,
+                    wallet_stock=wallet_stock,
                     transaction=transaction,
                     dividend=dividend,
                 )

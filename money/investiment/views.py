@@ -204,27 +204,19 @@ class StockViewView(CrudViewView):
     template_name = 'stock/view.html'
 
     def get_context_data(self, **kwargs):
-        # breakpoint()
         context = super().get_context_data(**kwargs)
         dividends = WalletDividend.objects.filter(
-            dividend__stock=self.object).order_by('transaction__date')
+            wallet_stock__stock=self.object).order_by('transaction__date')
 
         transactions = WalletTransaction.objects.filter(
             wallet_stock__stock=self.object).order_by('date')
-        wallet_stocks = WalletStock.objects.filter(stock=self.object).prefetch_related(
+
+        wallets = WalletStock.objects.prefetch_related(
+            Prefetch('dividends', queryset=dividends,
+                     to_attr='wallet_dividends'),
             Prefetch('transactions', queryset=transactions,
                      to_attr='wallet_transactions'),
         )
-
-        wallets = Wallet.objects.prefetch_related(
-            Prefetch('stocks', queryset=wallet_stocks,
-                     to_attr='wallet_stocks'),
-            # Prefetch('transactions', queryset=transactions, to_attr='wallet_transactions'),
-            Prefetch('dividends', queryset=dividends,
-                     to_attr='wallet_dividends'),
-        )
-
-        context['wallet_stocks'] = wallet_stocks
 
         context['wallets'] = wallets
 
@@ -584,7 +576,7 @@ class WalletDividendListView(CrudListView):
     model = WalletDividend
     grid_fields = [
         {'field': 'id', 'label': '#'},
-        {'field': 'wallet', 'label': 'Wallet'},
+        {'field': 'wallet_stock.wallet', 'label': 'Wallet'},
         {'field': 'dividend.stock.symbol', 'label': 'Stock'},
         {'field': 'transaction.date', 'label': 'Date', 'format': FormatType.DATE},
         {'field': 'transaction.amount', 'label': 'Value',
