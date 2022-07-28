@@ -9,8 +9,8 @@ from .models import StockDividends, WalletTransaction, WalletDividend
 def recalc_pm(wallet, account, stock):
     print(wallet, account, stock)
     transactions = WalletTransaction.objects.filter(
-        wallet_id=wallet,
-        stock=stock,
+        wallet_stock__wallet_id=wallet,
+        wallet_stock__stock=stock,
         # account=account,
     ).order_by('date', 'pk')
 
@@ -41,8 +41,8 @@ def launch_dividends_transactions(wallet, stock):
         transaction_type=WalletTransaction.BUY)), 0)
 
     all_transactions_lte = WalletTransaction.objects.filter(
-        wallet=OuterRef('wallet__pk'),
-        stock=OuterRef('stock__pk'),
+        wallet_stock__wallet=OuterRef('wallet_stock__wallet__pk'),
+        wallet_stock__stock=OuterRef('wallet_stock__stock__pk'),
         date__lte=OuterRef('date'),
     ).annotate(
         dummy_group_by=Value(1)
@@ -55,8 +55,8 @@ def launch_dividends_transactions(wallet, stock):
     )
 
     transaction_by_date = WalletTransaction.objects.filter(
-        wallet_id=wallet,
-        stock_id=stock,
+        wallet_stock__wallet_id=wallet,
+        wallet_stock__stock_id=stock,
     ).values(
         'account',
         'date',

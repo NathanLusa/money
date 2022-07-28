@@ -99,13 +99,13 @@ class AccountViewView(CrudViewView):
         ).annotate(
             buy=total_buy,
             sell=total_sell,
-        ).order_by('stock__symbol', 'date')
+        ).order_by('wallet_stock__stock__symbol', 'date')
 
         context['wallet_transactions'] = wallet_transactions
         context['grid_fields_wallet_transactions'] = [
             {'field': 'id', 'label': '#'},
-            {'field': 'wallet', 'label': 'Wallet'},
-            {'field': 'stock', 'label': 'Stock'},
+            {'field': 'wallet_stock.wallet', 'label': 'Wallet'},
+            {'field': 'wallet_stock.stock', 'label': 'Stock'},
             # {'field': 'account', 'label': 'Account'},
             {'field': 'transaction_type', 'label': 'Type'},
             {'field': 'price', 'label': 'Price'},

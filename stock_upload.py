@@ -81,9 +81,9 @@ class WalletUpload(BaseUpload):
         self.stock_upload = stock_upload
         self.account_upload = account_upload
 
-    def __get_json_transaction(self, stock, account, price, quantity, date, taxes):
+    def __get_json_transaction(self, wallet_stock, account, price, quantity, date, taxes):
         return {
-            "stock": stock["id"],
+            "wallet_stock": wallet_stock["id"],
             "account": account["id"],
             "transaction_type": "buy" if quantity > 0 else "sell",
             "price": str(round(Decimal(price), 2)),
@@ -96,6 +96,13 @@ class WalletUpload(BaseUpload):
         res = requests.get(f'http://{self.ip}:{self.port}/api/wallets/')
         self.__list = res.json()
 
+    def __load_wallets_stocks(self):
+        for wallet in self.__list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/stocks/')
+            if res.status_code == 200:
+                wallet['stocks'] = res.json()
+
     def __load_wallets_transactions(self):
         for wallet in self.__list:
             res = requests.get(
@@ -105,17 +112,36 @@ class WalletUpload(BaseUpload):
 
     def load(self):
         self.__load_wallets()
+        self.__load_wallets_stocks()
         self.__load_wallets_transactions()
 
     def get_wallet(self, wallet_name):
         return next((wallet for wallet in self.__list if wallet["name"] == wallet_name), None)
 
-    def has_transaction(self, wallet, stock, price, quantity, date, taxes):
+    def get_or_add_wallet_stock(self, wallet_name, stock_symbol):
+        wallet = self.get_wallet(wallet_name)
+        if wallet:
+            stock = self.stock_upload.get_stock(stock_symbol)
+            for wallet_stock in wallet['stocks']:
+                if wallet_stock['stock'] == stock["id"]:
+                    return wallet_stock
+
+            res = requests.post(
+                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/stocks/', json={"stock": stock["id"]})
+            if res.status_code == 201:
+                wallet_stock = res.json()
+                wallet['stocks'].append(wallet_stock)
+                return wallet_stock
+            else:
+                raise print(res.json())
+        return None
+
+    def has_transaction(self, wallet, stock, wallet_stock, price, quantity, date, taxes):
         account_name = "Broker B" if stock["type"] == "FII" else "Broker A"
         account = self.account_upload.get_account(account_name)
         if account:
             json = self.__get_json_transaction(
-                stock, account, price, quantity, date, taxes)
+                wallet_stock, account, price, quantity, date, taxes)
             if 'transactions' in wallet:
                 for transaction in wallet['transactions']:
                     if transaction == json:
@@ -129,10 +155,12 @@ class WalletUpload(BaseUpload):
         if stock:
             account_name = "Broker B" if stock["type"] == "FII" else "Broker A"
             account = self.account_upload.get_account(account_name)
+            wallet_stock = self.get_or_add_wallet_stock(
+                wallet_name, stock_symbol)
 
-        if wallet and stock and account and (not self.has_transaction(wallet, stock, price, quantity, date, taxes)):
+        if wallet and wallet_stock and account and (not self.has_transaction(wallet, stock, wallet_stock, price, quantity, date, taxes)):
             res = requests.post(
-                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/transactions/', json=self.__get_json_transaction(stock, account, price, quantity, date, taxes))
+                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/transactions/', json=self.__get_json_transaction(wallet_stock, account, price, quantity, date, taxes))
 
             if res.status_code != 201:
                 raise print(res.json())

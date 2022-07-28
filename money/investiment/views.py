@@ -6,8 +6,8 @@ from django.db.models.functions import Coalesce
 
 from .functions import recalc_pm as recalc_stock_pm, launch_dividends_transactions
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletTransactionForm
-from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletTransaction, WalletDividend
+from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletStockForm, WalletTransactionForm
+from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletStock, WalletTransaction, WalletDividend
 from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
@@ -24,8 +24,8 @@ def dashboard(request):
     stock_type_filter = request.GET['stock_type'] if 'stock_type' in request.GET else ''
     date_filter = request.GET['date'] if 'date' in request.GET else date.today(
     ).strftime('%Y-%m-%d')
-    wallet_filter = request.GET['wallet'] if 'wallet' in request.GET else (wallet_list.first(
-    ).id if wallet_list else 0)
+    wallet_filter = request.GET['wallet'] if 'wallet' in request.GET else (
+        wallet_list.first().id if wallet_list else 0)
 
     wallet_stocks = get_wallet_stocks_positions(
         wallet_filter, date_filter, stock_type_filter, only_opened_positions_filter)
@@ -48,7 +48,7 @@ def dashboard(request):
 def load_stock_prices(request):
     stocks = Stock.objects.annotate(
         first_price=Min('prices__date'),
-        first_transaction=Min('wallet_transactions__date'),
+        first_transaction=Min('wallets__transactions__date'),
     ).filter(
         first_transaction__lt=F('first_price')
     ).order_by('symbol')
@@ -66,7 +66,7 @@ def load_stock_prices(request):
     stocks = Stock.objects.annotate(
         last_price=Coalesce(
             Max('prices__date'),
-            Min('wallet_transactions__date')
+            Min('wallets__transactions__date')
         ),
     ).filter(
         last_price__lt=current_date - timedelta(days=1)
@@ -204,17 +204,27 @@ class StockViewView(CrudViewView):
     template_name = 'stock/view.html'
 
     def get_context_data(self, **kwargs):
+        # breakpoint()
         context = super().get_context_data(**kwargs)
-        transactions = WalletTransaction.objects.filter(
-            stock=self.object).order_by('date')
         dividends = WalletDividend.objects.filter(
             dividend__stock=self.object).order_by('transaction__date')
-        wallets = Wallet.objects.prefetch_related(
+
+        transactions = WalletTransaction.objects.filter(
+            wallet_stock__stock=self.object).order_by('date')
+        wallet_stocks = WalletStock.objects.filter(stock=self.object).prefetch_related(
             Prefetch('transactions', queryset=transactions,
                      to_attr='wallet_transactions'),
+        )
+
+        wallets = Wallet.objects.prefetch_related(
+            Prefetch('stocks', queryset=wallet_stocks,
+                     to_attr='wallet_stocks'),
+            # Prefetch('transactions', queryset=transactions, to_attr='wallet_transactions'),
             Prefetch('dividends', queryset=dividends,
                      to_attr='wallet_dividends'),
         )
+
+        context['wallet_stocks'] = wallet_stocks
 
         context['wallets'] = wallets
 
@@ -481,6 +491,44 @@ class WalletDeleteView(CrudDeleteView):
     class_view = WalletClassView
 
 
+class WalletStockClassView(CrudClassView):
+    model = WalletStock
+    form_class = WalletStockForm
+    success_url = reverse_lazy('walletstock-list')
+
+    list_class_view_name = 'WalletStockListView'
+    create_class_view_name = 'WalletStockCreateView'
+    update_class_view_name = 'WalletStockUpdateView'
+    delete_class_view_name = 'WalletStockDeleteView'
+
+
+class WalletStockListView(CrudListView):
+    model = WalletStock
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'wallet', 'label': 'Wallet'},
+        {'field': 'stock', 'label': 'Stock'},
+    ]
+    class_view = WalletStockClassView
+
+
+class WalletStockCreateView(CrudCreateView):
+    model = WalletStock
+    form_class = WalletStockForm
+    class_view = WalletStockClassView
+
+
+class WalletStockUpdateView(CrudUpdateView):
+    model = WalletStock
+    form_class = WalletStockForm
+    class_view = WalletStockClassView
+
+
+class WalletStockDeleteView(CrudDeleteView):
+    model = WalletStock
+    class_view = WalletStockClassView
+
+
 class WalletTransactionClassView(CrudClassView):
     model = WalletTransaction
     form_class = WalletTransactionForm
@@ -496,8 +544,8 @@ class WalletTransactionListView(CrudListView):
     model = WalletTransaction
     grid_fields = [
         {'field': 'id', 'label': '#'},
-        {'field': 'wallet', 'label': 'Wallet'},
-        {'field': 'stock', 'label': 'Stock'},
+        {'field': 'wallet_stock.wallet', 'label': 'Wallet'},
+        {'field': 'wallet_stock.stock', 'label': 'Stock'},
         {'field': 'account', 'label': 'Account'},
         {'field': 'transaction_type', 'label': 'Type'},
         {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},

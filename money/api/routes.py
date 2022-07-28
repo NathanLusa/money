@@ -1,6 +1,6 @@
 from rest_framework_nested import routers
 
-from investiment.api import StockViewSet, StockPriceViewSet, StockDividendsViewSet, StockInfoViewSet, StockDocumentViewSet, WalletViewSet, WalletTransactionViewSet
+from investiment.api import StockViewSet, StockPriceViewSet, StockDividendsViewSet, StockInfoViewSet, StockDocumentViewSet, WalletViewSet, WalletStockViewSet, WalletTransactionViewSet
 from financial.api import AccountViewSet, TransactionViewSet, TransferViewSet, ChartOfAccountViewSet, ChartOfAccountDetailViewSet
 
 router = routers.DefaultRouter()
@@ -21,6 +21,7 @@ stocks_router.register(r'document', StockDocumentViewSet,
 router.register(r'wallets', WalletViewSet)
 wallets_router = routers.NestedSimpleRouter(
     router, r'wallets', lookup='wallet')
+wallets_router.register(r'stocks', WalletStockViewSet, basename='wallet-stock')
 wallets_router.register(
     r'transactions', WalletTransactionViewSet, basename='wallet-transaction')
 

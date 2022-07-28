@@ -106,11 +106,21 @@ class Wallet(BaseModel):
         return self.name
 
 
-class WalletTransaction(BaseModel):
+class WalletStock(BaseModel):
     wallet = models.ForeignKey(
-        Wallet, on_delete=models.CASCADE, related_name='transactions')
+        Wallet, on_delete=models.CASCADE, related_name='stocks')
     stock = models.ForeignKey(
-        Stock, on_delete=models.CASCADE, related_name='wallet_transactions')
+        Stock, on_delete=models.CASCADE, related_name='wallets')
+
+    class Meta:
+        unique_together = ('wallet', 'stock',)
+
+
+class WalletTransaction(BaseModel):
+    # wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name='transactions')
+    # stock = models.ForeignKey(Stock, on_delete=models.CASCADE, related_name='wallet_transactions')
+    wallet_stock = models.ForeignKey(
+        WalletStock, on_delete=models.CASCADE, related_name='transactions')
     account = models.ForeignKey(
         Account, on_delete=models.CASCADE, related_name='stocks')
 
@@ -129,7 +139,7 @@ class WalletTransaction(BaseModel):
     pm = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
 
     def __str__(self):
-        return f'{self.wallet.name} - {self.stock.name}'
+        return f'{self.wallet_stock.wallet.name} - {self.wallet_stock.stock.name}'
 
     @property
     def transaction_price(self):
