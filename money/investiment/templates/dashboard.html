@@ -17,6 +17,16 @@
             <a href="{% url 'update_yield' %}" class="btn btn-primary btn-sm">
                 Atualizar rendimentos
             </a>
+            <div class="dropdown">
+                <button class="btn btn-primary btn-sm dropdown-toggle" type="button" id="dropdownActionButton" data-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-gears"></i>
+                </button>
+                <div class="dropdown-menu" aria-labelledby="dropdownActionButton">
+                    <a href="{% url 'recalc_pm' %}?wallet={{filters.wallet}}" class="dropdown-item">Recalc PM - Wallet</a>
+                    <a href="{% url 'launch_dividends' %}?wallet={{filters.wallet}}" class="dropdown-item">Launch dividends - Wallet</a>
+                    <a href="{% url 'load_documents' %}?wallet={{filters.wallet}}" class="dropdown-item">Load documents - Wallet</a>
+                </div>
+            </div>                    
         </div>
 
         <form action="{% url 'index' %}" method="get">

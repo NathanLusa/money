@@ -104,7 +104,12 @@ def recalc_pm(request):
     account = request.GET['account'] if 'account' in request.GET else 0
     stock = request.GET['stock'] if 'stock' in request.GET else 0
 
-    recalc_stock_pm(wallet, account, stock)
+    if stock == 0:
+        stocks = WalletStock.objects.filter(wallet_id=wallet)
+        for stock in stocks:
+            recalc_stock_pm(wallet, account, stock.id)
+    else:
+        recalc_stock_pm(wallet, account, stock)
 
     response = redirect(reverse_lazy('index'))
     response['Location'] += '?wallet=' + wallet
@@ -138,10 +143,7 @@ def load_yields(request):
 
 
 def load_documents(request):
-    stock_id = request.GET['stock'] if 'stock' in request.GET else 0
-
-    stock = Stock.objects.get(id=stock_id)
-    if stock:
+    def load_stock_documents(stock):
         document_list = get_document_list(stock.symbol, stock.type)
         for document_obj in document_list:
             document = stock.documents.filter(
@@ -159,6 +161,14 @@ def load_documents(request):
                 )
                 document.save()
 
+    stock_id = request.GET['stock'] if 'stock' in request.GET else 0
+    stocks = Stock.objects.filter(id=stock_id)
+    if stock_id == 0:
+        stocks = Stock.objects.all()
+
+    for stock in stocks:
+        load_stock_documents(stock)
+
     return redirect(reverse_lazy('index'))
 
 
@@ -166,7 +176,12 @@ def launch_dividends(request):
     wallet = request.GET['wallet'] if 'wallet' in request.GET else 0
     stock = request.GET['stock'] if 'stock' in request.GET else 0
 
-    launch_dividends_transactions(wallet, stock)
+    stocks = WalletStock.objects.filter(wallet_id=wallet)
+    if stock != 0:
+        stocks.filter(stock_id=stock)
+
+    for stock in stocks:
+        launch_dividends_transactions(wallet, stock.id)
 
     response = redirect(reverse_lazy('index'))
     response['Location'] += '?wallet=' + wallet
