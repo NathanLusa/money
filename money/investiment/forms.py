@@ -3,7 +3,7 @@ from core.fields import DateField
 
 from localflavor.br.forms import BRCNPJField
 
-from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletStock, WalletTransaction
+from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletStock, WalletProjection, WalletTransaction
 
 
 class StockForm(BaseModelForm):
@@ -53,10 +53,16 @@ class WalletForm(BaseModelForm):
         fields = ['name', ]
 
 
+class WalletProjectionForm(BaseModelForm):
+    class Meta:
+        model = WalletProjection
+        fields = ['wallet', 'stock_type', 'percent', ]
+
+
 class WalletStockForm(BaseModelForm):
     class Meta:
         model = WalletStock
-        fields = ['wallet', 'stock', ]
+        fields = ['wallet', 'stock', 'percent_projection', ]
 
 
 class WalletTransactionForm(BaseModelForm):

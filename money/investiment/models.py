@@ -106,11 +106,21 @@ class Wallet(BaseModel):
         return self.name
 
 
+class WalletProjection(BaseModel):
+    wallet = models.ForeignKey(
+        Wallet, on_delete=models.CASCADE, related_name='XXX')
+    stock_type = models.CharField(
+        max_length=10, choices=Stock.STOCK_TYPE, default=Stock.STOCK, blank=False, null=False)
+    percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+
+
 class WalletStock(BaseModel):
     wallet = models.ForeignKey(
         Wallet, on_delete=models.CASCADE, related_name='stocks')
     stock = models.ForeignKey(
         Stock, on_delete=models.CASCADE, related_name='wallets')
+    percent_projection = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0)
 
     class Meta:
         unique_together = ('wallet', 'stock',)

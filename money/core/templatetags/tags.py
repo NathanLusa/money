@@ -47,6 +47,8 @@ def format(value, arg):
             return value.strftime('%H:%M:%S')
         case FormatType.INTEGER | FormatType.INTEGER.value:
             return value if value else 0
+        case FormatType.PERCENT | FormatType.PERCENT.value:
+            return "{:,.2f} %".format(value if value else 0)
 
     return value
 

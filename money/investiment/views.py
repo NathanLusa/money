@@ -6,8 +6,8 @@ from django.db.models.functions import Coalesce
 
 from .functions import recalc_pm as recalc_stock_pm, launch_dividends_transactions
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletStockForm, WalletTransactionForm
-from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletStock, WalletTransaction, WalletDividend
+from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletStockForm, WalletProjectionForm, WalletTransactionForm
+from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletStock, WalletProjection, WalletTransaction, WalletDividend
 from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
 from stock_price import get_stock_price
@@ -498,6 +498,45 @@ class WalletDeleteView(CrudDeleteView):
     class_view = WalletClassView
 
 
+class WalletProjectionClassView(CrudClassView):
+    model = WalletProjection
+    form_class = WalletProjectionForm
+    success_url = reverse_lazy('walletprojection-list')
+
+    list_class_view_name = 'WalletProjectionListView'
+    create_class_view_name = 'WalletProjectionCreateView'
+    update_class_view_name = 'WalletProjectionUpdateView'
+    delete_class_view_name = 'WalletProjectionDeleteView'
+
+
+class WalletProjectionListView(CrudListView):
+    model = WalletProjection
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'wallet', 'label': 'Wallet'},
+        {'field': 'stock_type', 'label': 'Stock type'},
+        {'field': 'percent', 'label': '% projection', 'format': FormatType.PERCENT},
+    ]
+    class_view = WalletProjectionClassView
+
+
+class WalletProjectionCreateView(CrudCreateView):
+    model = WalletProjection
+    form_class = WalletProjectionForm
+    class_view = WalletProjectionClassView
+
+
+class WalletProjectionUpdateView(CrudUpdateView):
+    model = WalletProjection
+    form_class = WalletProjectionForm
+    class_view = WalletProjectionClassView
+
+
+class WalletProjectionDeleteView(CrudDeleteView):
+    model = WalletProjection
+    class_view = WalletProjectionClassView
+
+
 class WalletStockClassView(CrudClassView):
     model = WalletStock
     form_class = WalletStockForm
@@ -515,6 +554,8 @@ class WalletStockListView(CrudListView):
         {'field': 'id', 'label': '#'},
         {'field': 'wallet', 'label': 'Wallet'},
         {'field': 'stock', 'label': 'Stock'},
+        {'field': 'percent_projection', 'label': '% projection',
+            'format': FormatType.PERCENT},
     ]
     class_view = WalletStockClassView
 

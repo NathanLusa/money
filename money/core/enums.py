@@ -12,3 +12,4 @@ class FormatType(enum.Enum):
     TIME = 'time'
     INTEGER = 'integer'
     LINK = 'link'
+    PERCENT = 'percent'
