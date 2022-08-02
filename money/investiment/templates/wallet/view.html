@@ -1,0 +1,25 @@
+{% extends 'forms/base.html' %}
+
+{% load crispy_forms_tags %}
+{% load tags %}
+
+{% block content %}
+<h4>{{ wallet }}</h4>
+
+{{ form|crispy }}
+
+{% if wallet_projections %}
+    <br>
+    <h4>Wallet projections</h4>
+    <br>
+    {% include "includes/table.html" with object_list=wallet_projections grid_fields=wallet_projections_fields %}
+{% endif %}
+
+{% if wallet_stocks %}
+    <br>
+    <h4>Wallet stocks</h4>
+    <br>
+    {% include "includes/table.html" with object_list=wallet_stocks grid_fields=wallet_stocks_fields %}
+{% endif %}
+
+{% endblock %}

@@ -1,12 +1,12 @@
 from datetime import date, timedelta
 from django.urls import reverse_lazy
 from django.shortcuts import redirect, render
-from django.db.models import F, Max, Min, Prefetch
+from django.db.models import F, Max, Min, Prefetch, Q, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
 from .functions import recalc_pm as recalc_stock_pm, launch_dividends_transactions
 from .facade import get_wallet_stocks_positions
-from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletStockForm, WalletProjectionForm, WalletTransactionForm
+from .forms import StockForm, StockViewForm, StockPriceForm, StockDividendsForm, StockInfoForm, StockDocumentForm, WalletForm, WalletViewForm, WalletStockForm, WalletProjectionForm, WalletTransactionForm
 from .models import Stock, StockPrice, StockDividends, StockInfo, StockDocument, Wallet, WalletStock, WalletProjection, WalletTransaction, WalletDividend
 from core.enums import FormatType
 from core.views import CrudListView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView, CrudViewView
@@ -465,6 +465,7 @@ class WalletClassView(CrudClassView):
     success_url = reverse_lazy('wallet-list')
 
     list_class_view_name = 'WalletListView'
+    view_class_view_name = 'WalletViewView'
     create_class_view_name = 'WalletCreateView'
     update_class_view_name = 'WalletUpdateView'
     delete_class_view_name = 'WalletDeleteView'
@@ -479,6 +480,85 @@ class WalletListView(CrudListView):
         # {'field': 'account', 'label': 'Account'},
     ]
     class_view = WalletClassView
+
+
+class WalletViewView(CrudViewView):
+    model = Wallet
+    form_class = WalletViewForm
+    class_view = WalletClassView
+    context_object_name = 'wallet'
+    template_name = 'wallet/view.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        sub_last_price = StockPrice.objects.filter(
+            stock=OuterRef('stock__pk'),
+            date__lte=date.today()
+        ).order_by('-date')
+
+        sub_quantity = WalletTransaction.objects.filter(
+            wallet_stock=OuterRef('id'),
+            date__lte=date.today()
+        ).annotate(
+            dummy_group_by=Value(1)
+        ).values(
+            'dummy_group_by'
+        ).annotate(
+            quantity=(
+                Coalesce(Sum('quantity', filter=Q(transaction_type=WalletTransaction.BUY)), 0) -
+                Coalesce(Sum('quantity', filter=Q(
+                    transaction_type=WalletTransaction.SELL)), 0)
+            ),
+        )
+
+        wallet_stocks = WalletStock.objects.filter(
+            wallet=self.object
+        ).annotate(
+            last_price=Subquery(sub_last_price.values('price')[:1]),
+            quantity=Subquery(sub_quantity.values('quantity')[:1]),
+        ).annotate(
+            total=F('last_price')*F('quantity')
+        ).filter(
+            quantity__gt=0,
+        ).order_by('stock__symbol')
+
+        wallet_projections = WalletProjection.objects.filter(
+            wallet=self.object
+        )
+
+        total_wallet = 0
+        for stock in wallet_stocks:
+            total_wallet += stock.total
+
+        wallet_stocks = wallet_stocks.annotate(
+            percent=F('total')/(total_wallet/100),
+        )
+
+        wallet_projections_fields = [
+            {'field': 'id', 'label': '#'},
+            {'field': 'stock_type', 'label': 'Stock type'},
+            {'field': 'percent', 'label': '% projection',
+                'format': FormatType.PERCENT},
+        ]
+        context['wallet_projections'] = wallet_projections
+        context['wallet_projections_fields'] = wallet_projections_fields
+
+        wallet_stocks_fields = [
+            {'field': 'id', 'label': '#'},
+            {'field': 'stock', 'label': 'Stock'},
+            {'field': 'quantity', 'label': 'Quantity', 'format': FormatType.INTEGER},
+            {'field': 'last_price', 'label': 'Last price',
+                'format': FormatType.CURRENCY},
+            {'field': 'total', 'label': 'Total', 'format': FormatType.CURRENCY},
+            {'field': 'percent_projection', 'label': '% projection',
+                'format': FormatType.PERCENT},
+            {'field': 'percent', 'label': '% now', 'format': FormatType.PERCENT},
+        ]
+        context['wallet_stocks'] = wallet_stocks
+        context['wallet_stocks_fields'] = wallet_stocks_fields
+
+        return context
 
 
 class WalletCreateView(CrudCreateView):

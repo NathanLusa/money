@@ -53,6 +53,10 @@ class WalletForm(BaseModelForm):
         fields = ['name', ]
 
 
+class WalletViewForm(BaseViewForm, WalletForm):
+    form_class = WalletForm
+
+
 class WalletProjectionForm(BaseModelForm):
     class Meta:
         model = WalletProjection
