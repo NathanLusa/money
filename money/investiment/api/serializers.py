@@ -42,7 +42,7 @@ class WalletSerializer(serializers.ModelSerializer):
 class WalletStockSerializer(serializers.ModelSerializer):
     class Meta:
         model = WalletStock
-        fields = ['id', 'stock', ]
+        fields = ['id', 'stock', 'percent_projection', ]
 
 
 class WalletTransactionSerializer(serializers.ModelSerializer):

@@ -1,4 +1,5 @@
 import requests
+from datetime import datetime, timedelta
 from decimal import Decimal
 from openpyxl import load_workbook
 from money.stock_price import get_stock_price
@@ -118,7 +119,7 @@ class WalletUpload(BaseUpload):
     def get_wallet(self, wallet_name):
         return next((wallet for wallet in self.__list if wallet["name"] == wallet_name), None)
 
-    def get_or_add_wallet_stock(self, wallet_name, stock_symbol):
+    def get_or_add_wallet_stock(self, wallet_name, stock_symbol, percent_projection):
         wallet = self.get_wallet(wallet_name)
         if wallet:
             stock = self.stock_upload.get_stock(stock_symbol)
@@ -127,7 +128,7 @@ class WalletUpload(BaseUpload):
                     return wallet_stock
 
             res = requests.post(
-                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/stocks/', json={"stock": stock["id"]})
+                f'http://{self.ip}:{self.port}/api/wallets/{wallet["id"]}/stocks/', json={"stock": stock["id"], "percent_projection": percent_projection})
             if res.status_code == 201:
                 wallet_stock = res.json()
                 wallet['stocks'].append(wallet_stock)
@@ -148,7 +149,7 @@ class WalletUpload(BaseUpload):
                         return True
         return False
 
-    def upload_transaction(self, wallet_name, stock_symbol, price, quantity, date, taxes):
+    def upload_transaction(self, wallet_name, stock_symbol, price, quantity, date, taxes, percent_projection):
         wallet = self.get_wallet(wallet_name)
         stock = self.stock_upload.get_stock(stock_symbol)
 
@@ -156,7 +157,7 @@ class WalletUpload(BaseUpload):
             account_name = "Broker B" if stock["type"] == "FII" else "Broker A"
             account = self.account_upload.get_account(account_name)
             wallet_stock = self.get_or_add_wallet_stock(
-                wallet_name, stock_symbol)
+                wallet_name, stock_symbol, percent_projection)
 
         if wallet and wallet_stock and account and (not self.has_transaction(wallet, stock, wallet_stock, price, quantity, date, taxes)):
             res = requests.post(
@@ -238,14 +239,16 @@ def excel(path, money_upload):
 
     stock_list = []
     for i in range(2, 23):
+        percent_projection = round(carteira_sheet[f'J{i}'].value * 100, 2)
         stock_type = carteira_sheet[f'L{i}'].value if carteira_sheet[f'L{i}'].value != 'Ação' else 'STOCK'
         stock = {
-            'symbol': carteira_sheet[f'B{i}'].value, 'type': stock_type}
+            'symbol': carteira_sheet[f'B{i}'].value, 'type': stock_type, 'percent_projection': percent_projection}
         stock_list.append(stock)
         money_upload.stock_upload.add_stock(stock['symbol'], stock['type'])
 
     # Stocks Transactions/Prices
     for stock in stock_list:
+        percent_projection = stock['percent_projection']
         stock = stock['symbol']
 
         # Upload transactions
@@ -262,12 +265,14 @@ def excel(path, money_upload):
                 taxes = stock_sheet[f'H{line}'].value
 
                 money_upload.wallet_upload.upload_transaction(
-                    'Main', stock, price, qtd, date, taxes)
+                    'Main', stock, price, qtd, date, taxes, percent_projection)
 
                 line += 1
 
         # Upload prices
-        prices = get_stock_price(stock, start='2022-04-10')
+        prices = get_stock_price(stock,
+                                 start=datetime.today() - timedelta(days=5),
+                                 end=datetime.today() - timedelta(days=1), )
         for price in prices:
             print(stock, price)
             money_upload.stock_upload.upload_price(
