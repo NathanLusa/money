@@ -271,7 +271,7 @@ def excel(path, money_upload):
 
         # Upload prices
         prices = get_stock_price(stock,
-                                 start=datetime.today() - timedelta(days=5),
+                                 start=datetime.today() - timedelta(days=1),
                                  end=datetime.today() - timedelta(days=1), )
         for price in prices:
             print(stock, price)

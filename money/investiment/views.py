@@ -517,6 +517,7 @@ class WalletViewView(CrudViewView):
         ).annotate(
             last_price=Subquery(sub_last_price.values('price')[:1]),
             quantity=Subquery(sub_quantity.values('quantity')[:1]),
+            pm=Subquery(sub_quantity.values('pm')[:1]),
         ).annotate(
             total=F('last_price')*F('quantity')
         ).filter(
@@ -548,6 +549,7 @@ class WalletViewView(CrudViewView):
             {'field': 'id', 'label': '#'},
             {'field': 'stock', 'label': 'Stock'},
             {'field': 'quantity', 'label': 'Quantity', 'format': FormatType.INTEGER},
+            {'field': 'pm', 'label': 'PM', 'format': FormatType.CURRENCY},
             {'field': 'last_price', 'label': 'Last price',
                 'format': FormatType.CURRENCY},
             {'field': 'total', 'label': 'Total', 'format': FormatType.CURRENCY},

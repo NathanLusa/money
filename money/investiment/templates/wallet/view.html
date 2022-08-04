@@ -17,7 +17,7 @@
 
 {% if wallet_stocks %}
     <br>
-    <h4>Wallet stocks</h4>
+    <h4>Wallet stocks - {{ wallet_stocks|sum_field_list:"total"|format:"currency" }}</h4>
     <br>
     {% include "includes/table.html" with object_list=wallet_stocks grid_fields=wallet_stocks_fields %}
 {% endif %}
