@@ -43,10 +43,10 @@ class AccountViewView(CrudViewView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        total_debit = Coalesce(
-            Sum('amount', filter=Q(type=Transaction.DEBIT), output_field=FloatField()), 0.00)
-        total_credit = Coalesce(
-            Sum('amount', filter=Q(type=Transaction.CREDIT), output_field=FloatField()), 0.00)
+        total_debit = Coalesce(Sum('amount', filter=Q(
+            type=Transaction.DEBIT), output_field=FloatField()), 0.00)
+        total_credit = Coalesce(Sum('amount', filter=Q(
+            type=Transaction.CREDIT), output_field=FloatField()), 0.00)
 
         all_transactions = Transaction.objects.filter(
             account=context['object']
@@ -57,6 +57,7 @@ class AccountViewView(CrudViewView):
 
         context['transactions'] = all_transactions.filter(
             walletdividend__isnull=True)
+
         context['dividends'] = all_transactions.filter(
             walletdividend__isnull=False,
             date__lt=date.today())
@@ -84,7 +85,6 @@ class AccountViewView(CrudViewView):
             {'field': 'type', 'label': 'Type'},
         ]
 
-        # self.price + (self.taxes / self.quantity)
         total_buy = Coalesce(
             (Sum('price', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField()) *
              Sum('quantity', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField())) +
@@ -106,18 +106,25 @@ class AccountViewView(CrudViewView):
             {'field': 'id', 'label': '#'},
             {'field': 'wallet_stock.wallet', 'label': 'Wallet'},
             {'field': 'wallet_stock.stock', 'label': 'Stock'},
-            # {'field': 'account', 'label': 'Account'},
             {'field': 'transaction_type', 'label': 'Type'},
             {'field': 'price', 'label': 'Price'},
-            # {'field': 'price', 'label': 'Price', 'format': FormatType.CURRENCY},
             {'field': 'quantity', 'label': 'Quantity'},
             {'field': 'date', 'label': 'Date', 'format': FormatType.DATE},
             {'field': 'taxes', 'label': 'Taxes'},
-            # {'field': 'taxes', 'label': 'Taxes', 'format': FormatType.CURRENCY},
-            # {'field': 'pm', 'label': 'PM', 'format': FormatType.CURRENCY},
             {'field': 'sell', 'label': 'Credit', 'format': FormatType.CURRENCY},
             {'field': 'buy', 'label': 'Debit', 'format': FormatType.CURRENCY},
         ]
+
+        all_transactions = all_transactions.aggregate(
+            balance=Sum('credit')-Sum('debit')
+        )
+
+        wallet_transactions = wallet_transactions.aggregate(
+            balance=Sum('sell')-Sum('buy')
+        )
+
+        context['balance'] = all_transactions['balance'] + \
+            wallet_transactions['balance']
 
         return context
 
