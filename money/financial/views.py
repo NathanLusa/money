@@ -116,11 +116,11 @@ class AccountViewView(CrudViewView):
         ]
 
         all_transactions = all_transactions.aggregate(
-            balance=Sum('credit')-Sum('debit')
+            balance=Coalesce(Sum('credit')-Sum('debit'), 0.0)
         )
 
         wallet_transactions = wallet_transactions.aggregate(
-            balance=Sum('sell')-Sum('buy')
+            balance=Coalesce(Sum('sell')-Sum('buy'), 0.0)
         )
 
         context['balance'] = all_transactions['balance'] + \

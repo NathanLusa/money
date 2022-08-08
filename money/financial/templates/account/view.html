@@ -10,7 +10,7 @@
 {{ form|crispy }}
 
 <h4>Totals:</h4>
-{% if transactions %}
+<!-- {% if transactions %}
     <h5>Transactions: {{ transactions|sum_field_list:"credit"|format:"currency" }} - {{ transactions|sum_field_list:"debit"|format:"currency" }}</h5>
 {% endif %}
 {% if dividends %}
@@ -18,7 +18,7 @@
 {% endif %}
 {% if wallet_transactions %}
     <h5>Wallet transactions: {{ wallet_transactions|sum_field_list:"sell"|format:"currency" }} - {{ wallet_transactions|sum_field_list:"buy"|format:"currency" }}</h5>
-{% endif %}
+{% endif %} -->
 <h5>Balance: {{ balance|format:"currency" }}</h5>
 
 
