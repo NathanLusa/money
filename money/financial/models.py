@@ -3,6 +3,9 @@ from django.utils.translation import gettext_lazy as _
 
 from core.models import BaseModel, CrudNameModelMixin
 
+from .managers import AccountManager, TransactionManager
+from .querysets import AccountQuerySet, TransactionQuerySet
+
 
 class ChartOfAccount(CrudNameModelMixin):
     pass
@@ -42,6 +45,8 @@ class Account(CrudNameModelMixin):
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default=PENDING)
 
+    objects = AccountManager.from_queryset(AccountQuerySet)()
+
     class Meta:
         unique_together = ('name', 'type')
 
@@ -73,6 +78,8 @@ class Transaction(BaseModel):
     type = models.CharField(
         max_length=20, choices=TRANSACTION_TYPE_CHOICES, default=CREDIT)
     # tags =
+
+    objects = TransactionManager.from_queryset(TransactionQuerySet)()
 
     def __str__(self):
         return str(self.amount)
