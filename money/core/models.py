@@ -23,3 +23,11 @@ class NameModelMixin(models.Model):
 class CrudNameModelMixin(BaseModel, NameModelMixin):
     class Meta:
         abstract = True
+
+
+class BaseManager(models.Manager):
+    pass
+
+
+class BaseQuerySet(models.QuerySet):
+    pass

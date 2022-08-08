@@ -2,9 +2,7 @@ from django.db import models
 from django.apps import apps
 from django.db.models import Prefetch
 
-
-class BaseQuerySet(models.QuerySet):
-    pass
+from core.models import BaseQuerySet
 
 
 class WalletQuerySet(BaseQuerySet):
