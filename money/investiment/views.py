@@ -220,19 +220,9 @@ class StockViewView(CrudViewView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        dividends = WalletDividend.objects.filter(
-            wallet_stock__stock=self.object).order_by('transaction__date')
 
-        transactions = WalletTransaction.objects.filter(
-            wallet_stock__stock=self.object).order_by('date')
-
-        wallets = WalletStock.objects.prefetch_related(
-            Prefetch('dividends', queryset=dividends,
-                     to_attr='wallet_dividends'),
-            Prefetch('transactions', queryset=transactions,
-                     to_attr='wallet_transactions'),
-        )
-
+        wallets = WalletStock.objects.prefetch_dividends(self.object)
+        wallets = wallets.prefetch_transactions(self.object)
         context['wallets'] = wallets
 
         documents = StockDocument.objects.filter(

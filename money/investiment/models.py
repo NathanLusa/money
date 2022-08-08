@@ -6,6 +6,8 @@ from localflavor.br.models import BRCNPJField
 
 from core.models import BaseModel
 from financial.models import Account, Transaction
+from .managers import WalletManager, WalletStockManager
+from .querysets import WalletQuerySet, WalletStockQuerySet
 
 
 class Stock(BaseModel):
@@ -102,6 +104,8 @@ class StockDocument(BaseModel):
 class Wallet(BaseModel):
     name = models.CharField(max_length=100)
 
+    objects = WalletManager.from_queryset(WalletQuerySet)()
+
     def __str__(self):
         return self.name
 
@@ -121,6 +125,8 @@ class WalletStock(BaseModel):
         Stock, on_delete=models.CASCADE, related_name='wallets')
     percent_projection = models.DecimalField(
         max_digits=5, decimal_places=2, default=0)
+
+    objects = WalletStockManager.from_queryset(WalletStockQuerySet)()
 
     class Meta:
         unique_together = ('wallet', 'stock',)
