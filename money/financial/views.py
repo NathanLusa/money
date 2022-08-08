@@ -72,21 +72,9 @@ class AccountViewView(CrudViewView):
             {'field': 'type', 'label': 'Type'},
         ]
 
-        total_buy = Coalesce(
-            (Sum('price', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField()) *
-             Sum('quantity', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField())) +
-            Sum('taxes', filter=Q(transaction_type=WalletTransaction.BUY), output_field=FloatField()), 0.00)
-        total_sell = Coalesce(
-            (Sum('price', filter=Q(transaction_type=WalletTransaction.SELL), output_field=FloatField()) *
-             Sum('quantity', filter=Q(transaction_type=WalletTransaction.SELL), output_field=FloatField())) +
-            Sum('taxes', filter=Q(transaction_type=WalletTransaction.SELL), output_field=FloatField()), 0.00)
-
         wallet_transactions = WalletTransaction.objects.filter(
             account=context['object']
-        ).annotate(
-            buy=total_buy,
-            sell=total_sell,
-        ).order_by('wallet_stock__stock__symbol', 'date')
+        ).add_total_buy().add_total_sell().order_by('wallet_stock__stock__symbol', 'date')
 
         context['wallet_transactions'] = wallet_transactions
         context['grid_fields_wallet_transactions'] = [
@@ -106,9 +94,7 @@ class AccountViewView(CrudViewView):
             balance=Coalesce(Sum('credit')-Sum('debit'), 0.0)
         )
 
-        wallet_transactions = wallet_transactions.aggregate(
-            balance=Coalesce(Sum('sell')-Sum('buy'), 0.0)
-        )
+        wallet_transactions = wallet_transactions.add_aggregate_balance()
 
         context['balance'] = all_transactions['balance'] + \
             wallet_transactions['balance']

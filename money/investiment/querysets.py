@@ -1,5 +1,6 @@
 from django.apps import apps
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Sum, Q, FloatField
+from django.db.models.functions import Coalesce
 
 from core.models import BaseQuerySet
 
@@ -29,3 +30,29 @@ class WalletStockQuerySet(BaseQuerySet):
             Prefetch('transactions', queryset=transactions,
                      to_attr='wallet_transactions'),
         )
+
+
+class WalletTransactionQuerySet(BaseQuerySet):
+    def _get_wallet_transaction_model(self):
+        return apps.get_model('investiment.WalletTransaction')
+
+    def add_total_buy(self):
+        wallet_transaction_model = self._get_wallet_transaction_model()
+        total_buy = Coalesce(
+            (Sum('price', filter=Q(transaction_type=wallet_transaction_model.BUY), output_field=FloatField()) *
+             Sum('quantity', filter=Q(transaction_type=wallet_transaction_model.BUY), output_field=FloatField())) +
+            Sum('taxes', filter=Q(transaction_type=wallet_transaction_model.BUY), output_field=FloatField()), 0.00)
+
+        return self.annotate(buy=total_buy)
+
+    def add_total_sell(self):
+        wallet_transaction_model = self._get_wallet_transaction_model()
+        total_sell = Coalesce(
+            (Sum('price', filter=Q(transaction_type=wallet_transaction_model.SELL), output_field=FloatField()) *
+             Sum('quantity', filter=Q(transaction_type=wallet_transaction_model.SELL), output_field=FloatField())) +
+            Sum('taxes', filter=Q(transaction_type=wallet_transaction_model.SELL), output_field=FloatField()), 0.00)
+
+        return self.annotate(sell=total_sell)
+
+    def add_aggregate_balance(self):
+        return self.aggregate(balance=Coalesce(Sum('sell')-Sum('buy'), 0.0))

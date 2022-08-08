@@ -9,3 +9,7 @@ class WalletManager(BaseManager):
 
 class WalletStockManager(BaseManager):
     pass
+
+
+class WalletTransactionManager(BaseManager):
+    pass

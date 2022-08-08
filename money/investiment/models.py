@@ -6,8 +6,8 @@ from localflavor.br.models import BRCNPJField
 
 from core.models import BaseModel
 from financial.models import Account, Transaction
-from .managers import WalletManager, WalletStockManager
-from .querysets import WalletQuerySet, WalletStockQuerySet
+from .managers import WalletManager, WalletStockManager, WalletTransactionManager
+from .querysets import WalletQuerySet, WalletStockQuerySet, WalletTransactionQuerySet
 
 
 class Stock(BaseModel):
@@ -151,6 +151,9 @@ class WalletTransaction(BaseModel):
     date = models.DateField()
     taxes = models.DecimalField(max_digits=10, decimal_places=2)
     pm = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+
+    objects = WalletTransactionManager.from_queryset(
+        WalletTransactionQuerySet)()
 
     def __str__(self):
         return f'{self.wallet_stock.wallet.name} - {self.wallet_stock.stock.name}'
