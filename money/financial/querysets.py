@@ -32,3 +32,6 @@ class TransactionQuerySet(BaseQuerySet):
 
     def only_dividends(self, date_limit=date.today()):
         return self.filter(walletdividend__isnull=False, date__lt=date_limit)
+
+    def add_aggregate_balance(self):
+        return self.aggregate(balance=Coalesce(Sum('credit')-Sum('debit'), 0.0))

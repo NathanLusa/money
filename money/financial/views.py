@@ -90,10 +90,7 @@ class AccountViewView(CrudViewView):
             {'field': 'buy', 'label': 'Debit', 'format': FormatType.CURRENCY},
         ]
 
-        all_transactions = all_transactions.aggregate(
-            balance=Coalesce(Sum('credit')-Sum('debit'), 0.0)
-        )
-
+        all_transactions = all_transactions.add_aggregate_balance()
         wallet_transactions = wallet_transactions.add_aggregate_balance()
 
         context['balance'] = all_transactions['balance'] + \
