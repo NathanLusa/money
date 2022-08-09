@@ -1,5 +1,5 @@
 from django.apps import apps
-from django.db.models import Prefetch, Sum, Q, FloatField, OuterRef
+from django.db.models import Prefetch, Sum, Q, FloatField, OuterRef, Subquery, F
 from django.db.models.functions import Coalesce
 
 from core.models import BaseQuerySet
@@ -41,6 +41,18 @@ class WalletStockQuerySet(BaseQuerySet):
             Prefetch('transactions', queryset=transactions,
                      to_attr='wallet_transactions'),
         )
+
+    def add_last_price(self, subquery_last_price):
+        return self.annotate(last_price=Subquery(subquery_last_price.values('price')[:1]))
+
+    def add_pm(self, subquery_quantity):
+        return self.annotate(quantity=Subquery(subquery_quantity.values('quantity')[:1]))
+
+    def add_quantity(self, subquery_quantity):
+        return self.annotate(pm=Subquery(subquery_quantity.values('pm')[:1]))
+
+    def add_total_value(self):
+        return self.annotate(total=F('last_price')*F('quantity'))
 
 
 class WalletTransactionQuerySet(BaseQuerySet):

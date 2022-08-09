@@ -489,13 +489,7 @@ class WalletViewView(CrudViewView):
 
         wallet_stocks = WalletStock.objects.filter(
             wallet=self.object
-        ).annotate(
-            last_price=Subquery(sub_last_price.values('price')[:1]),
-            quantity=Subquery(sub_quantity.values('quantity')[:1]),
-            pm=Subquery(sub_quantity.values('pm')[:1]),
-        ).annotate(
-            total=F('last_price')*F('quantity')
-        ).filter(
+        ).add_last_price(sub_last_price).add_quantity(sub_quantity).add_pm(sub_quantity).add_total_value().filter(
             quantity__gt=0,
         ).order_by('stock__symbol')
 
