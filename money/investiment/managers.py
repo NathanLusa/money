@@ -1,6 +1,8 @@
-from django.db import models
-
 from core.models import BaseManager
+
+
+class StockPriceManager(BaseManager):
+    pass
 
 
 class WalletManager(BaseManager):

@@ -1,10 +1,19 @@
-from datetime import date
-
 from django.apps import apps
 from django.db.models import Prefetch, Sum, Q, FloatField, OuterRef
 from django.db.models.functions import Coalesce
 
 from core.models import BaseQuerySet
+
+
+class StockPriceQuerySet(BaseQuerySet):
+    def _get_stock_price_model(self):
+        return apps.get_model('investiment.StockPrice')
+
+    def get_subquery_last_price(self, outref_stock_price, date_limit):
+        return self.filter(
+            stock=OuterRef(outref_stock_price),
+            date__lte=date_limit
+        ).order_by('-date')
 
 
 class WalletQuerySet(BaseQuerySet):
@@ -59,7 +68,7 @@ class WalletTransactionQuerySet(BaseQuerySet):
     def add_aggregate_balance(self):
         return self.aggregate(balance=Coalesce(Sum('sell')-Sum('buy'), 0.0))
 
-    def get_subquery_quantity(self, outref_walletstock, date_limit=date.today()):
+    def get_subquery_quantity(self, outref_walletstock, date_limit):
         wallet_transaction_model = self._get_wallet_transaction_model()
         return self.filter(
             wallet_stock=OuterRef(outref_walletstock),

@@ -482,11 +482,8 @@ class WalletViewView(CrudViewView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        sub_last_price = StockPrice.objects.filter(
-            stock=OuterRef('stock__pk'),
-            date__lte=date.today()
-        ).order_by('-date')
-
+        sub_last_price = StockPrice.objects.get_subquery_last_price(
+            'stock__pk', date.today())
         sub_quantity = WalletTransaction.objects.get_subquery_quantity(
             'id', date.today())
 

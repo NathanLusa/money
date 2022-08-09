@@ -6,8 +6,8 @@ from localflavor.br.models import BRCNPJField
 
 from core.models import BaseModel
 from financial.models import Account, Transaction
-from .managers import WalletManager, WalletStockManager, WalletTransactionManager
-from .querysets import WalletQuerySet, WalletStockQuerySet, WalletTransactionQuerySet
+from .managers import StockPriceManager, WalletManager, WalletStockManager, WalletTransactionManager
+from .querysets import StockPriceQuerySet, WalletQuerySet, WalletStockQuerySet, WalletTransactionQuerySet
 
 
 class Stock(BaseModel):
@@ -47,6 +47,8 @@ class StockPrice(BaseModel):
         Stock, on_delete=models.CASCADE, related_name='prices')
     price = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateField()
+
+    objects = StockPriceManager.from_queryset(StockPriceQuerySet)()
 
     class Meta:
         unique_together = ('stock', 'date')
