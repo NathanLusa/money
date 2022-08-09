@@ -1,5 +1,7 @@
+from datetime import date
+
 from django.apps import apps
-from django.db.models import Prefetch, Sum, Q, FloatField
+from django.db.models import Prefetch, Sum, Q, FloatField, OuterRef
 from django.db.models.functions import Coalesce
 
 from core.models import BaseQuerySet
@@ -56,3 +58,17 @@ class WalletTransactionQuerySet(BaseQuerySet):
 
     def add_aggregate_balance(self):
         return self.aggregate(balance=Coalesce(Sum('sell')-Sum('buy'), 0.0))
+
+    def get_subquery_quantity(self, outref_walletstock, date_limit=date.today()):
+        wallet_transaction_model = self._get_wallet_transaction_model()
+        return self.filter(
+            wallet_stock=OuterRef(outref_walletstock),
+            date__lte=date_limit
+        ).add_dummy_group(
+        ).annotate(
+            quantity=(
+                Coalesce(Sum('quantity', filter=Q(transaction_type=wallet_transaction_model.BUY)), 0) -
+                Coalesce(Sum('quantity', filter=Q(
+                    transaction_type=wallet_transaction_model.SELL)), 0)
+            ),
+        )

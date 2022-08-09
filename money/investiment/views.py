@@ -487,20 +487,8 @@ class WalletViewView(CrudViewView):
             date__lte=date.today()
         ).order_by('-date')
 
-        sub_quantity = WalletTransaction.objects.filter(
-            wallet_stock=OuterRef('id'),
-            date__lte=date.today()
-        ).annotate(
-            dummy_group_by=Value(1)
-        ).values(
-            'dummy_group_by'
-        ).annotate(
-            quantity=(
-                Coalesce(Sum('quantity', filter=Q(transaction_type=WalletTransaction.BUY)), 0) -
-                Coalesce(Sum('quantity', filter=Q(
-                    transaction_type=WalletTransaction.SELL)), 0)
-            ),
-        )
+        sub_quantity = WalletTransaction.objects.get_subquery_quantity(
+            'id', date.today())
 
         wallet_stocks = WalletStock.objects.filter(
             wallet=self.object

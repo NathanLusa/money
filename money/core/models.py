@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Value
 
 
 class BaseModel(models.Model):
@@ -30,4 +31,5 @@ class BaseManager(models.Manager):
 
 
 class BaseQuerySet(models.QuerySet):
-    pass
+    def add_dummy_group(self):
+        return self.annotate(dummy_group_by=Value(1)).values('dummy_group_by')
