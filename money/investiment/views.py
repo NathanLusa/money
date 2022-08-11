@@ -484,7 +484,7 @@ class WalletViewView(CrudViewView):
 
         sub_last_price = StockPrice.objects.get_subquery_last_price(
             'stock__pk', date.today())
-        sub_quantity = WalletTransaction.objects.get_subquery_quantity(
+        sub_quantity = WalletTransaction.objects.get_subquery_quantity_walletstock(
             'id', date.today())
 
         wallet_stocks = WalletStock.objects.filter(

@@ -95,7 +95,7 @@ class WalletTransactionQuerySet(BaseQuerySet):
     def add_aggregate_balance(self):
         return self.aggregate(balance=Coalesce(Sum('sell')-Sum('buy'), 0.0))
 
-    def get_subquery_quantity(self, outref_walletstock, date_limit):
+    def get_subquery_quantity_walletstock(self, outref_walletstock, date_limit):
         wallet_transaction_model = self._get_wallet_transaction_model()
         return self.filter(
             wallet_stock=OuterRef(outref_walletstock),
