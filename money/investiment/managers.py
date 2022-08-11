@@ -13,5 +13,9 @@ class WalletStockManager(BaseManager):
     pass
 
 
+class WalletDividendManager(BaseManager):
+    pass
+
+
 class WalletTransactionManager(BaseManager):
     pass

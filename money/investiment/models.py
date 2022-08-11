@@ -6,8 +6,8 @@ from localflavor.br.models import BRCNPJField
 
 from core.models import BaseModel
 from financial.models import Account, Transaction
-from .managers import StockPriceManager, WalletManager, WalletStockManager, WalletTransactionManager
-from .querysets import StockPriceQuerySet, WalletQuerySet, WalletStockQuerySet, WalletTransactionQuerySet
+from .managers import StockPriceManager, WalletManager, WalletDividendManager, WalletStockManager, WalletTransactionManager
+from .querysets import StockPriceQuerySet, WalletQuerySet, WalletDividendQuerySet, WalletStockQuerySet, WalletTransactionQuerySet
 
 
 class Stock(BaseModel):
@@ -172,6 +172,8 @@ class WalletDividend(BaseModel):
     transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE)
     dividend = models.ForeignKey(
         StockDividends, on_delete=models.CASCADE, related_name='wallets_dividends')
+
+    objects = WalletDividendManager.from_queryset(WalletDividendQuerySet)()
 
     class Meta:
         unique_together = ('wallet_stock', 'dividend',)

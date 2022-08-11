@@ -55,6 +55,21 @@ class WalletStockQuerySet(BaseQuerySet):
         return self.annotate(total=F('last_price')*F('quantity'))
 
 
+class WalletDividendQuerySet(BaseQuerySet):
+    def get_subquery_yelds(self, outref_wallet, outref_stock, date_limit):
+        return self.filter(
+            wallet_stock__wallet=OuterRef(outref_wallet),
+            wallet_stock__stock=OuterRef(outref_stock),
+            dividend__stock=OuterRef(outref_stock),
+            dividend__pay_date__lte=date_limit,
+        ).add_dummy_group(
+        ).annotate(
+            total_yield=Sum('transaction__amount', output_field=FloatField()),
+        ).values(
+            'total_yield',
+        )
+
+
 class WalletTransactionQuerySet(BaseQuerySet):
     def _get_wallet_transaction_model(self):
         return apps.get_model('investiment.WalletTransaction')
@@ -84,6 +99,21 @@ class WalletTransactionQuerySet(BaseQuerySet):
         wallet_transaction_model = self._get_wallet_transaction_model()
         return self.filter(
             wallet_stock=OuterRef(outref_walletstock),
+            date__lte=date_limit
+        ).add_dummy_group(
+        ).annotate(
+            quantity=(
+                Coalesce(Sum('quantity', filter=Q(transaction_type=wallet_transaction_model.BUY)), 0) -
+                Coalesce(Sum('quantity', filter=Q(
+                    transaction_type=wallet_transaction_model.SELL)), 0)
+            ),
+        )
+
+    def get_subquery_quantity(self, outref_wallet, outref_stock, date_limit):
+        wallet_transaction_model = self._get_wallet_transaction_model()
+        return self.filter(
+            wallet_stock__wallet=OuterRef(outref_wallet),
+            wallet_stock__stock=OuterRef(outref_stock),
             date__lte=date_limit
         ).add_dummy_group(
         ).annotate(
