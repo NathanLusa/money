@@ -2,8 +2,8 @@ from django.urls import reverse_lazy
 from django.db.models import Sum, Q, FloatField
 from django.db.models.functions import Coalesce
 
-from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm
-from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
+from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm, TransferForm
+from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction, Transfer
 from core.enums import FormatType
 from core.views import CrudListView, CrudViewView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
 from investiment.models import WalletTransaction
@@ -239,3 +239,35 @@ class TransactionUpdateView(CrudUpdateView):
 class TransactionDeleteView(CrudDeleteView):
     model = Transaction
     class_view = TransactionClassView
+
+
+class TransferClassView(CrudClassView):
+    model = Transfer
+    form_class = TransferForm
+    success_url = reverse_lazy('transfer-list')
+
+    list_class_view_name = 'TransferListView'
+    # create_class_view_name = 'TransferCreateView'
+    # update_class_view_name = 'TransferUpdateView'
+    delete_class_view_name = 'TransferDeleteView'
+
+
+class TransferListView(CrudListView):
+    model = Transfer
+    grid_fields = [
+        {'field': 'id', 'label': '#'},
+        {'field': 'from_transaction', 'label': 'Account Origin'},
+        {'field': 'to_transaction', 'label': 'Account Destination'},
+    ]
+    class_view = TransferClassView
+
+
+class TransferDeleteView(CrudDeleteView):
+    model = Transfer
+    class_view = TransferClassView
+
+    def form_valid(self, form):
+        print('delete')
+        self.object.from_transaction.delete()
+        self.object.to_transaction.delete()
+        return super().form_valid(form)

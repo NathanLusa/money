@@ -1,7 +1,7 @@
 from core.forms import BaseModelForm, BaseViewForm
 from core.fields import DateField
 
-from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction
+from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction, Transfer
 
 
 class AccountForm(BaseModelForm):
@@ -35,3 +35,9 @@ class TransactionForm(BaseModelForm):
         model = Transaction
         fields = ['account', 'amount', 'description',
                   'date', 'chart_of_account_detail', 'status', 'type']
+
+
+class TransferForm(BaseModelForm):
+    class Meta:
+        model = Transfer
+        fields = '__all__'
