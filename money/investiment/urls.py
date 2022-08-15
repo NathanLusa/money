@@ -3,7 +3,7 @@ from core.urls import get_urlpatterns
 
 from .views import StockClassView, StockPriceClassView, StockDividendsClassView, StockInfoClassView, StockDocumentClassView, \
     WalletClassView, WalletProjectionClassView, WalletStockClassView, WalletTransactionClassView, WalletDividendClassView, \
-    load_stock_prices, load_stock_info, recalc_pm, load_yields, launch_dividends, load_documents
+    load_stock_prices, load_stock_info, recalc_pm, load_yields, launch_dividends, load_documents, decision_view
 
 urlpatterns = get_urlpatterns([
     StockClassView,
@@ -25,4 +25,5 @@ urlpatterns += [
     path('update_yield', load_yields, name='update_yield'),
     path('launch_dividends', launch_dividends, name='launch_dividends'),
     path('load_documents', load_documents, name='load_documents'),
+    path('decision_view', decision_view, name='decision_view'),
 ]

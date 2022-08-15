@@ -188,6 +188,20 @@ def launch_dividends(request):
     return response
 
 
+def decision_view(request):
+    """ 
+    [ ] Buscar o saldo das contas
+    [ ] Buscar as ações das carteiras com: ultima cotação, pm, % projeção, % carteira
+    [ ] Exibir lista de possíveis compras considerando:
+        1 - % carteira abaixo do % projeção
+        2 - saldo em contas
+        3 - ultima cotação
+        4 - P/VP (Preço sobre valor patrimonial)
+    """
+
+    return render(request, "decision_view.html", context={})
+
+
 class StockClassView(CrudClassView):
     model = Stock
     form_class = StockForm
