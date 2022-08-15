@@ -180,6 +180,16 @@ class AccountUpload(BaseUpload):
             "type": type,
         }
 
+    def __get_json_account_transfer(self, account_origin, account_destination, amount, description, date):
+        return {
+            "account_origin": account_origin,
+            "account_destination": account_destination,
+            "amount": str(round(Decimal(amount), 2)),
+            "description": description,
+            "date": date.strftime("%Y-%m-%d"),
+            "status": "Pending"
+        }
+
     def __load_accounts(self):
         res = requests.get(f'http://{self.ip}:{self.port}/api/accounts/')
         self.__list = res.json()
@@ -191,9 +201,17 @@ class AccountUpload(BaseUpload):
             if res.status_code == 200:
                 account['transactions'] = res.json()
 
+    def __load_account_transfers(self):
+        for account in self.__list:
+            res = requests.get(
+                f'http://{self.ip}:{self.port}/api/accounts/{account["id"]}/transfers/')
+            if res.status_code == 200:
+                account['transfers'] = res.json()
+
     def load(self):
         self.__load_accounts()
         self.__load_account_transactions()
+        self.__load_account_transfers()
 
     def get_account(self, account_name):
         return next((acc for acc in self.__list if acc["name"] == account_name), None)
@@ -207,11 +225,30 @@ class AccountUpload(BaseUpload):
                     return True
         return False
 
+    def has_account_transfer(self, account_origin, account_destination, amount, description, date):
+        json = self.__get_json_account_transfer(
+            self, account_origin, account_destination, amount, description, date)
+        if 'transfers' in account_origin:
+            for transfer in account_origin['transfers']:
+                if transfer == json:
+                    return True
+        return False
+
     def upload_account_transaction(self, account_name, amount, description, date, type):
         account = self.get_account(account_name)
         if account and (not self.has_account_transaction(account, amount, description, date, type)):
             res = requests.post(
                 f'http://{self.ip}:{self.port}/api/accounts/{account["id"]}/transactions/', json=self.__get_json_account_transaction(amount, description, date, type))
+
+            if res.status_code != 201:
+                raise print(res.json())
+
+    def upload_account_transfer(self, account_origin_name, account_destination_name, amount, description, date):
+        account_origin = self.get_account(account_origin_name)
+        account_destination = self.get_account(account_destination_name)
+        if account_destination and (not self.has_account_transfer(account_origin, account_destination, amount, description, date)):
+            res = requests.post(
+                f'http://{self.ip}:{self.port}/api/accounts/{account_origin["id"]}/transfers/', json=self.__get_json_account_transfer(account_origin, account_destination, amount, description, date))
 
             if res.status_code != 201:
                 raise print(res.json())
@@ -288,10 +325,13 @@ def excel(path, money_upload):
         if amount < 0:
             account_1, account_2 = account_2, account_1
 
-        money_upload.account_upload.upload_account_transaction(
-            account_1, abs(amount), '-', date, 'Credit')
-        money_upload.account_upload.upload_account_transaction(
-            account_2, abs(amount), '-', date, 'Debit')
+        money_upload.account_upload.upload_account_transfer(
+            account_1, account_2, abs(amount), 'Transfer', date)
+
+        # money_upload.account_upload.upload_account_transaction(
+        #     account_1, abs(amount), '-', date, 'Credit')
+        # money_upload.account_upload.upload_account_transaction(
+        #     account_2, abs(amount), '-', date, 'Debit')
 
 
 if __name__ == '__main__':
