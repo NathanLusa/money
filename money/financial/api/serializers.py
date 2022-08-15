@@ -27,22 +27,37 @@ class TransferSerializer(serializers.Serializer):
     # chart_of_account_detail_destination = serializers.IntegerField()
     # type
 
-    def validate(self, data):
-        """
-        Validação geral dos valores e descrições
-        """
-        return data
+    # def validate(self, data):
+    #     """
+    #     Validação geral dos valores e descrições
+    #     """
+    #     return data
+
+    def validate_account_origin(self, value):
+        if not Account.objects.filter(id=value):
+            raise serializers.ValidationError(
+                f'Account origin {value} not found.')
+        return value
+
+    def validate_account_destination(self, value):
+        if not Account.objects.filter(id=value):
+            raise serializers.ValidationError(
+                f'Account destination {value} not found.')
+        return value
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Amount may greater than zero.')
+        return value
+
+    def validate_status(self, value):
+        if not (value, value) in Transaction.TRANSACTION_STATUS_CHOICES:
+            raise serializers.ValidationError('Status does not exists.')
+        return value
 
     def create(self, validated_data):
-        # validated_data['account_origin']
-        # validated_data['account_destination']
-        # validated_data['amount']
-        # validated_data['description']
-        # validated_data['date']
-        # validated_data['status']
         transaction_origin = Transaction(
             account_id=validated_data['account_origin'],
-            # account_destination = validated_data['account_destination'],
             amount=validated_data['amount'],
             description=validated_data['description'],
             date=validated_data['date'],
