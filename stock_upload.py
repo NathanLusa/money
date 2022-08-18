@@ -2,6 +2,8 @@ import requests
 from datetime import datetime, timedelta
 from decimal import Decimal
 from openpyxl import load_workbook
+
+from ofx_upload import get_ofx_list
 from money.stock_price import get_stock_price
 
 
@@ -330,9 +332,25 @@ def excel(path, money_upload):
             account_2, account_1, abs(amount), 'Transfer', date)
 
 
+def ofx(money_upload):
+    path_list = ['tmp/2015/', 'tmp/2016/', 'tmp/2017/', 'tmp/2018/',
+                 'tmp/2019/', 'tmp/2020/', 'tmp/2021/', 'tmp/2022/']
+
+    for path in path_list:
+        ofx_list = get_ofx_list(path)
+        for ofx in ofx_list:
+            for transaction in ofx.account.statement.transactions:
+                # if ('TRANSFERIDO' in transaction.memo.upper()) or ('TRANSFERÊNCIA' in transaction.memo.upper()):
+                #     continue
+                type = 'Credit' if transaction.amount > 0 else 'Debit'
+                money_upload.account_upload.upload_account_transaction('Checking', abs(
+                    transaction.amount), transaction.memo, transaction.date, type)
+
+
 if __name__ == '__main__':
     stock_file_name = 'stock_teste.xlsx'
 
     money_upload = MoneyUpload('localhost', '8000')
 
     excel(stock_file_name, money_upload)
+    ofx(money_upload)
