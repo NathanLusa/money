@@ -1,6 +1,8 @@
+from django.urls import path
+
 from core.urls import get_urlpatterns
 
-from .views import AccountClassView, ChartOfAccountClassView, ChartOfAccountDetailClassView, TransactionClassView, TransferClassView
+from .views import AccountClassView, ChartOfAccountClassView, ChartOfAccountDetailClassView, TransactionClassView, TransferClassView, account_formset
 
 urlpatterns = get_urlpatterns([
     AccountClassView,
@@ -9,3 +11,7 @@ urlpatterns = get_urlpatterns([
     TransactionClassView,
     TransferClassView,
 ])
+
+urlpatterns += [
+    path('account_formset', account_formset, name='account_formset'),
+]

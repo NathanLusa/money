@@ -1,12 +1,60 @@
+from django.forms.models import inlineformset_factory
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
-from django.db.models import Sum, Q, FloatField
-from django.db.models.functions import Coalesce
+from django.core.paginator import Paginator
 
-from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm, TransferForm
+from .forms import AccountForm, AccountViewForm, ChartOfAccountForm, ChartOfAccountDetailForm, TransactionForm, TransactionInlineForm, TransferForm
 from .models import Account, ChartOfAccount, ChartOfAccountDetail, Transaction, Transfer
 from core.enums import FormatType
 from core.views import CrudListView, CrudViewView, CrudCreateView, CrudUpdateView, CrudDeleteView, CrudClassView
 from investiment.models import WalletTransaction
+
+
+def account_formset(request):
+    account_filter = request.GET['account'] if 'account' in request.GET else '1'
+    page = request.GET['page'] if 'page' in request.GET else 1
+
+    account = Account.objects.get(id=account_filter)
+    transaction_inlineformset = inlineformset_factory(
+        Account, Transaction, form=TransactionInlineForm, extra=0, can_delete=False)
+    context = {}
+
+    if request.method == 'POST':
+        forms = AccountForm(request.POST, instance=account, prefix='main')
+        formset = transaction_inlineformset(
+            request.POST, instance=account, prefix='product')
+
+        print(forms.is_valid(), formset.is_valid())
+        if forms.is_valid() and formset.is_valid():
+            forms = forms.save(commit=False)
+            forms.save()
+            formset.save()
+            return redirect(reverse_lazy('index'))
+
+    else:
+        transactions = Transaction.objects.filter(
+            account=account).order_by('date')
+        paginator = Paginator(transactions, 15)
+        objects = paginator.page(page)
+        objects.adjusted_elided_pages = paginator.get_elided_page_range(
+            objects.number)
+
+        page_query = transactions.filter(
+            id__in=[object.id for object in objects])
+
+        forms = AccountForm(instance=account, prefix='main')
+        formset = transaction_inlineformset(
+            instance=account, prefix='product', queryset=page_query)
+
+        context = {
+            'forms': forms,
+            'formset': formset,
+            'page_obj': objects,
+            'paginator': paginator,
+            'is_paginated': paginator.num_pages > 1
+        }
+
+    return render(request, 'account_formset.html', context)
 
 
 class AccountClassView(CrudClassView):

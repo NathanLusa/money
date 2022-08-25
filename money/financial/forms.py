@@ -1,3 +1,5 @@
+from django.forms.fields import CharField
+
 from core.forms import BaseModelForm, BaseViewForm
 from core.fields import DateField
 
@@ -34,6 +36,17 @@ class TransactionForm(BaseModelForm):
     class Meta:
         model = Transaction
         fields = ['account', 'amount', 'description',
+                  'date', 'chart_of_account_detail', 'status', 'type']
+
+
+class TransactionInlineForm(BaseModelForm):
+
+    date = DateField()
+    description = CharField()
+
+    class Meta:
+        model = Transaction
+        fields = ['account', 'description', 'amount',
                   'date', 'chart_of_account_detail', 'status', 'type']
 
 
