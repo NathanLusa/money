@@ -362,5 +362,5 @@ if __name__ == '__main__':
 
     money_upload = MoneyUpload(ip, port)
 
-    # excel(stock_file_name, money_upload)
-    # ofx(money_upload)
+    excel(stock_file_name, money_upload)
+    ofx(money_upload)
