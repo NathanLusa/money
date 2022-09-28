@@ -1,7 +1,9 @@
+from ast import arg
 import requests
 from datetime import datetime, timedelta
 from decimal import Decimal
 from openpyxl import load_workbook
+from optparse import OptionParser
 
 from ofx_upload import get_ofx_list
 from money.stock_price import get_stock_price
@@ -350,7 +352,15 @@ def ofx(money_upload):
 if __name__ == '__main__':
     stock_file_name = 'stock_teste.xlsx'
 
-    money_upload = MoneyUpload('localhost', '8000')
+    parser = OptionParser()
+    parser.add_option('--ip', dest='ip')
+    parser.add_option('--port', dest='port')
+    (options, args) = parser.parse_args()
 
-    excel(stock_file_name, money_upload)
-    ofx(money_upload)
+    ip = args[0] if len(args) > 0 else 'localhost'
+    port = args[1] if len(args) > 1 else '8000'
+
+    money_upload = MoneyUpload(ip, port)
+
+    # excel(stock_file_name, money_upload)
+    # ofx(money_upload)
