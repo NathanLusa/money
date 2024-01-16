@@ -24,7 +24,7 @@ def get_wallet_stocks_positions(wallet_filter, date_filter, stock_type_filter, o
     ).annotate(
         last_price=Subquery(sub_last_price.values('price')[:1]),
         quantity=Subquery(sub_quantity.values('quantity')[:1]),
-        pm=Subquery(sub_quantity.values('pm').order_by('-date')[:1]),
+        pm=Subquery(sub_quantity.values('pm').order_by('-date', '-pk')[:1]),
     ).annotate(
         cust=F('quantity') * F('pm'),
         total_value=F('last_price') * F('quantity')
