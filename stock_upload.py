@@ -1,12 +1,25 @@
 from ast import arg
+import os
 import requests
 from datetime import datetime, timedelta
 from decimal import Decimal
+from dotenv import load_dotenv
 from openpyxl import load_workbook
 from optparse import OptionParser
 
 from ofx_upload import get_ofx_list
 from money.stock_price import get_stock_price
+
+
+def get_env(name):
+    value = os.getenv(name)
+    if not value:
+        raise SystemExit(f'Set {name} in .env')
+    return value
+
+
+def get_stock_account_name(stock):
+    return get_env('FII_ACCOUNT' if stock['type'] == 'FII' else 'STOCK_ACCOUNT')
 
 
 class BaseUpload():
@@ -142,7 +155,7 @@ class WalletUpload(BaseUpload):
         return None
 
     def has_transaction(self, wallet, stock, wallet_stock, price, quantity, date, taxes):
-        account_name = "Broker B" if stock["type"] == "FII" else "Broker A"
+        account_name = get_stock_account_name(stock)
         account = self.account_upload.get_account(account_name)
         if account:
             json = self.__get_json_transaction(
@@ -158,7 +171,7 @@ class WalletUpload(BaseUpload):
         stock = self.stock_upload.get_stock(stock_symbol)
 
         if stock:
-            account_name = "Broker B" if stock["type"] == "FII" else "Broker A"
+            account_name = get_stock_account_name(stock)
             account = self.account_upload.get_account(account_name)
             wallet_stock = self.get_or_add_wallet_stock(
                 wallet_name, stock_symbol, percent_projection)
@@ -307,7 +320,7 @@ def excel(path, money_upload):
                 taxes = stock_sheet[f'H{line}'].value
 
                 money_upload.wallet_upload.upload_transaction(
-                    'Main', stock, price, qtd, date, taxes, percent_projection)
+                    get_env('WALLET_NAME'), stock, price, qtd, date, taxes, percent_projection)
 
                 line += 1
 
@@ -334,9 +347,10 @@ def excel(path, money_upload):
             account_2, account_1, abs(amount), 'Transfer', date)
 
 
-def ofx(money_upload):
-    path_list = ['tmp/2015/', 'tmp/2016/', 'tmp/2017/', 'tmp/2018/',
-                 'tmp/2019/', 'tmp/2020/', 'tmp/2021/', 'tmp/2022/']
+def ofx(path, money_upload):
+    account_name = get_env('OFX_ACCOUNT')
+    # The directory itself and its subdirectories
+    path_list = sorted(os.path.join(root, '') for root, _, _ in os.walk(path))
 
     for path in path_list:
         ofx_list = get_ofx_list(path)
@@ -345,22 +359,36 @@ def ofx(money_upload):
                 # if ('TRANSFERIDO' in transaction.memo.upper()) or ('TRANSFERÊNCIA' in transaction.memo.upper()):
                 #     continue
                 type = 'Credit' if transaction.amount > 0 else 'Debit'
-                money_upload.account_upload.upload_account_transaction('Checking', abs(
+                money_upload.account_upload.upload_account_transaction(account_name, abs(
                     transaction.amount), transaction.memo, transaction.date, type)
 
 
 if __name__ == '__main__':
-    stock_file_name = 'stock_teste.xlsx'
+    load_dotenv()
 
     parser = OptionParser()
     parser.add_option('--ip', dest='ip')
     parser.add_option('--port', dest='port')
+    parser.add_option('--file', dest='file', help='path to the .xlsx file')
+    parser.add_option('--ofx-dir', dest='ofx_dir', help='directory with .ofx files')
     (options, args) = parser.parse_args()
 
-    ip = args[0] if len(args) > 0 else 'localhost'
-    port = args[1] if len(args) > 1 else '8000'
+    if not options.file:
+        parser.error('--file is required')
+    if options.ofx_dir and not os.path.isdir(options.ofx_dir):
+        parser.error(f'directory not found: {options.ofx_dir}')
+
+    # Fail before uploading anything if a setting is missing
+    for name in ('WALLET_NAME', 'STOCK_ACCOUNT', 'FII_ACCOUNT'):
+        get_env(name)
+    if options.ofx_dir:
+        get_env('OFX_ACCOUNT')
+
+    ip = args[0] if len(args) > 0 else os.getenv('API_HOST', '127.0.0.1')
+    port = args[1] if len(args) > 1 else os.getenv('APP_PORT', '8001')
 
     money_upload = MoneyUpload(ip, port)
 
-    excel(stock_file_name, money_upload)
-    ofx(money_upload)
+    excel(options.file, money_upload)
+    if options.ofx_dir:
+        ofx(options.ofx_dir, money_upload)

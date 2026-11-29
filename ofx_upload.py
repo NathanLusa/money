@@ -1,4 +1,5 @@
 import codecs
+import sys
 from os import listdir
 from os.path import isfile, join
 
@@ -19,6 +20,6 @@ def get_ofx_list(path):
 
 
 if __name__ == '__main__':
-    path = 'tmp/2022/'
+    path = join(sys.argv[1], '')
 
     ofx_list = get_ofx_list(path)

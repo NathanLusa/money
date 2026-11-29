@@ -3,8 +3,9 @@ version: "3.10"
 services:
   web:
     build: .
-    command: python money/manage.py runserver 0.0.0.0:8000
+    env_file: .env
+    command: python money/manage.py runserver 0.0.0.0:${APP_PORT:-8001}
     volumes:
       - .:/code
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8001}:${APP_PORT:-8001}"

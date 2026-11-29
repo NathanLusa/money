@@ -130,3 +130,9 @@ dmypy.json
 .pyre/
 
 poetry-convert.py
+
+# Personal financial data
+*.xlsx
+*.ofx
+tmp/
+accounts*.json

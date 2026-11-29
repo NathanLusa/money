@@ -17,10 +17,12 @@
     />
 
     <!-- Font Awesome -->
+    {% if FONTAWESOME_KIT_URL %}
     <script
-      src="https://kit.fontawesome.com/your-kit-id.js"
+      src="{{ FONTAWESOME_KIT_URL }}"
       crossorigin="anonymous"
     ></script>
+    {% endif %}
 
     <style>
       .bd-placeholder-img {

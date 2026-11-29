@@ -1,0 +1,8 @@
+.env
+.git
+**/__pycache__
+**/*.sqlite3
+**/*.xlsx
+**/*.ofx
+tmp
+accounts*.json
